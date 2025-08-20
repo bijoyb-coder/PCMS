@@ -1,0 +1,229 @@
+/* Add a black background color to the top navigation */
+.topnav {
+    background-color: #333;
+    overflow: hidden; display:flex;
+}
+
+    /* Style the links inside the navigation bar */
+    .topnav button {
+        float: left;
+        color: #f2f2f2;
+        text-align: center;
+        padding: 14px 16px;
+        text-decoration: none;
+        font-size: 17px; background:none
+    }
+
+        /* Change the color of links on hover */
+        .topnav button:hover {
+            background-color: #ddd;
+            color: black;
+        }
+
+        /* Add a color to the active/current link */
+        .topnav button.active {
+            background-color: #04AA6D;
+            color: white;
+        }
+.tabcontent {
+
+    padding: 6px 12px;
+    border: 1px solid #ccc;
+    border-top: none;
+}
+.select2-container--bootstrap4 .select2-selection--multiple .select2-selection__rendered {
+    padding: 0
+}
+/* Force "Show [X] entries" to stay in one line */
+.dataTables_length label {
+    display: flex !important;
+    align-items: center !important;
+    white-space: nowrap !important; /* Prevents line breaks */
+    margin-bottom: 0 !important;
+}
+
+/* Adjust dropdown and text spacing */
+.dataTables_length select {
+    margin: 0 5px !important; /* Spacing between dropdown and "entries" */
+}
+
+/* Push search box to the far right */
+.dataTables_filter {
+    float: right !important;
+    text-align: right;
+}
+/* Add this for select2 checkbox styling */
+.select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice {
+    padding: 0 5px;
+    margin-top: 0.31rem;
+}
+.select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice {
+    border:none;
+}
+    .select2-container--bootstrap4 .select2-selection--multiple .select2-selection__choice__remove {
+        color: red;
+        margin-right: 0px;
+        border:none; background:none;
+    }
+
+        /* Force the top wrapper to flex layout */
+        .dataTables_wrapper .top-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px; /* Optional spacing */
+        }
+
+/* Align "Show entries" dropdown inline */
+.dataTables_length {
+    display: inline-block;
+    margin-right: 20px; /* Spacing between dropdown and search */
+}
+
+/* Push search box to the far right */
+.dataTables_filter {
+    display: inline-block;
+    float: none !important; /* Override any conflicting floats */
+    text-align: right;
+}
+
+    /* Remove default margins/labels if needed */
+    .dataTables_filter label {
+        margin-bottom: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .dataTables_filter input {
+        margin-left: 10px; /* Spacing after "Search:" label */
+    }
+/* Push pagination to the right */
+.dataTables_wrapper .dataTables_paginate {
+    float: right !important;
+    margin-top: 0.25em; /* Optional: Adjust spacing */
+}
+
+/* Optional: Adjust spacing between pagination buttons */
+.dataTables_wrapper .paginate_button {
+    margin-left: 5px !important;
+}
+/* Flex layout for bottom wrapper */
+.dataTables_wrapper .flex-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+/* Adjust info text spacing */
+.dataTables_info {
+    padding-top: 0 !important;
+    margin-right: 10px; /* Space between text and pagination */
+}
+
+/* Ensure pagination stays right-aligned */
+.dataTables_paginate {
+    margin-top: 0 !important;
+}
+
+.required-label::after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+}
+
+.bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#tblStreamMatrix {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed; /* ensures columns obey width rules */
+}
+
+#tblStreamMatrixEdit {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed; /* ensures columns obey width rules */
+}
+
+    #tblStreamMatrix thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f8f9fa;
+        z-index: 2;
+        border: 1px solid #dee2e6;
+    }
+#tblStreamMatrixEdit thead th {
+    position: sticky;
+    top: 0;
+    background-color: #f8f9fa;
+    z-index: 2;
+    border: 1px solid #dee2e6;
+}
+
+    #tblStreamMatrix th:first-child,
+    #tblStreamMatrix td:first-child {
+        width: auto; /* allow stream column to grow */
+        white-space: normal; /* allow wrapping */
+    }
+
+#tblStreamMatrixEdit th:first-child,
+#tblStreamMatrixEdit td:first-child {
+    width: auto; /* allow stream column to grow */
+    white-space: normal; /* allow wrapping */
+}
+
+    #tblStreamMatrix th:not(:first-child),
+    #tblStreamMatrix td:not(:first-child) {
+        width: 60px; /* narrow for checkbox columns */
+        text-align: center;
+    }
+#tblStreamMatrixEdit th:not(:first-child),
+#tblStreamMatrixEdit td:not(:first-child) {
+    width: 60px; /* narrow for checkbox columns */
+    text-align: center;
+}
+
+
+    #tblStreamMatrix td {
+        vertical-align: middle;
+        border: 1px solid #dee2e6;
+    }
+#tblStreamMatrixEdit td {
+    vertical-align: middle;
+    border: 1px solid #dee2e6;
+}
+#advanceSearchModal .form-group {
+    margin-bottom: 15px;
+}
+
+
+.select2-container .select2-selection--multiple .select2-selection__rendered {
+    padding-left: 0px;
+    display:inherit
+}
+.select2-container .select2-search--inline .select2-search__field {
+    max-width:98%;
+}
+/* Keep compact height */
+.select2-container--default .select2-selection--multiple {
+    min-height: 38px; /* match Bootstrap form-control height */
+    height: auto;
+}
+
+    /* Align placeholder text */
+    .select2-container--default .select2-selection--multiple .select2-selection__placeholder {
+        margin-top: 4px; /* vertically center */
+        color: #999; /* grey placeholder text */
+    }
+
+    /* Align selected tags and x button */
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        margin-top: 4px;
+        margin-bottom: 4px;
+        padding: 2px 5px;
+    }
