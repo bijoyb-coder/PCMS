@@ -325,49 +325,47 @@ namespace PCMS.Infrastructure.Repositories
             var connectionString = _connectionResolver.GetConnectionString(collegeId);
 
             using (SqlConnection conn = new SqlConnection(connectionString))
+            using (SqlCommand cmd = new SqlCommand("proc_Save_Subject", conn))
             {
-                using (SqlCommand cmd = new SqlCommand("proc_Save_Subject", conn))
-                {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandType = CommandType.StoredProcedure;
 
-                    cmd.Parameters.AddWithValue("@p_course_id", dto.CourseID);
-                    cmd.Parameters.AddWithValue("@p_stream_id", dto.StreamID);
-                    cmd.Parameters.AddWithValue("@p_semester_id", dto.SemesterID);
-                    cmd.Parameters.AddWithValue("@p_regulation_year", dto.Regulation_Year);
-                    cmd.Parameters.AddWithValue("@p_regulation_subject_code", dto.Regulation_Subject_Code);
-                    cmd.Parameters.AddWithValue("@p_subject_code", dto.Subject_Code);
-                    cmd.Parameters.AddWithValue("@p_subject_name", dto.Subject_Name);
-                    cmd.Parameters.AddWithValue("@p_subject_type_id", dto.Subject_Type_ID);
-                    cmd.Parameters.AddWithValue("@p_is_gradial", dto.IsGradial);
-                    cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
-                    cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
-                    cmd.Parameters.AddWithValue("@p_credit_point", dto.Credit_Point);
-                    cmd.Parameters.AddWithValue("@p_noOfModules", dto.NoOfModules);
-                    cmd.Parameters.AddWithValue("@p_ModuleDesc", dto.MODesc);
-                    cmd.Parameters.AddWithValue("@p_noOfCO", dto.NoOfCO);
-                    cmd.Parameters.AddWithValue("@p_codesc", string.IsNullOrEmpty(dto.CODesc) ? "" : dto.CODesc);
-                    cmd.Parameters.AddWithValue("@p_full_marks", dto.Full_Marks ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_Pass_marks", dto.Pass_Marks ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_End_Sem_max", dto.End_Sem_max ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_End_sem_min", dto.End_sem_min ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_Th_internal_max", dto.Theory_Internal_max ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_Pr_internal_max", dto.Pract_Internal_max ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_pr_external_max", dto.Pract_External_max ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_pr_extrenal_min", dto.Pract_External_min ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_total_marks", dto.Total_marks ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_credit_earned", dto.Total_Credit_Earned ?? (object)DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_credit_gpa", dto.Credit_GPA == 0 ? (object)DBNull.Value : dto.Credit_GPA);
-                    //cmd.Parameters.AddWithValue("@p_SyllabusFile", dto.SyllabusPath == "" ? (object)DBNull.Value : dto.SyllabusPath);
-                    cmd.Parameters.AddWithValue("@p_user_id", dto.CreatedBy);
-                    cmd.Parameters.AddWithValue("@p_college_id", dto.CollegeID);
-                    cmd.Parameters.AddWithValue("@p_IsActive", dto.IsActive);
+                cmd.Parameters.AddWithValue("@p_course_id", dto.CourseID);
+                cmd.Parameters.AddWithValue("@p_stream_ids", dto.StreamIDs ?? "");   // 🔑 multi-select streams
+                cmd.Parameters.AddWithValue("@p_college_ids", dto.CollegeIDs ?? ""); // 🔑 multi-select colleges
+                cmd.Parameters.AddWithValue("@p_semester_id", dto.SemesterID);
+                cmd.Parameters.AddWithValue("@p_regulation_year", dto.Regulation_Year);
+                cmd.Parameters.AddWithValue("@p_regulation_subject_code", dto.Regulation_Subject_Code);
+                cmd.Parameters.AddWithValue("@p_subject_code", dto.Subject_Code);
+                cmd.Parameters.AddWithValue("@p_subject_name", dto.Subject_Name);
+                cmd.Parameters.AddWithValue("@p_subject_type_id", dto.Subject_Type_ID);
+                cmd.Parameters.AddWithValue("@p_core_elective_type", dto.coreElective);
+                cmd.Parameters.AddWithValue("@p_is_gradial", dto.IsGradial);
+                cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
+                cmd.Parameters.AddWithValue("@p_credit_point", dto.Credit_Point);
+                cmd.Parameters.AddWithValue("@p_noOfModules", dto.NoOfModules);
+                cmd.Parameters.AddWithValue("@p_ModuleDesc", dto.MODesc ?? "");
+                cmd.Parameters.AddWithValue("@p_noOfCO", dto.NoOfCO);
+                cmd.Parameters.AddWithValue("@p_codesc", dto.CODesc ?? "");
+                cmd.Parameters.AddWithValue("@p_full_marks", dto.Full_Marks ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_Pass_marks", dto.Pass_Marks ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_End_Sem_max", dto.End_Sem_max ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_End_sem_min", dto.End_sem_min ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_Th_internal_max", dto.Theory_Internal_max ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_Pr_internal_max", dto.Pract_Internal_max ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_pr_external_max", dto.Pract_External_max ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_pr_extrenal_min", dto.Pract_External_min ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_total_marks", dto.Total_marks ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_credit_earned", dto.Total_Credit_Earned ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_credit_gpa", dto.Credit_GPA ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_user_id", dto.CreatedBy);
+                cmd.Parameters.AddWithValue("@p_IsActive", dto.IsActive);
 
-                    await conn.OpenAsync();
-                    await cmd.ExecuteNonQueryAsync();
-                    return true;
-                }
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
+                return true;
             }
         }
+
 
         public async Task<bool> SaveCommonSubjectAsync(RequstSubjectCommon dto, string collegeId)
         {
@@ -378,6 +376,8 @@ namespace PCMS.Infrastructure.Repositories
                 using (SqlCommand cmd = new SqlCommand("proc_Save_Common_Subject", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@p_course_id", dto.CourseID);
+                    cmd.Parameters.AddWithValue("@p_semester_id", dto.SemesterID);
                     cmd.Parameters.AddWithValue("@p_regulation_year", dto.Regulation_Year);
                     cmd.Parameters.AddWithValue("@p_regulation_subject_code", dto.Regulation_Subject_Code);
                     cmd.Parameters.AddWithValue("@p_subject_code", dto.Subject_Code);

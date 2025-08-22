@@ -641,23 +641,26 @@
         </div>
     </div>
 </div>
+
+
 <div class="modal fade" id="ModuleModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Module Details</h5>
                 <button type="button" class="close text-danger" data-bs-dismiss="modal" aria-label="Close">&times;</button>
             </div>
             <div class="modal-body">
-                <div id="ModuleContainer">
-                </div>
+                <div id="ModuleContainer"></div>
             </div>
         </div>
     </div>
 </div>
 
+
 <input type="hidden" id="hdnCollegeID" value="@ViewContext.HttpContext.Session.GetString("collegID")" />
 <input type="hidden" id="hdnUserID" value="@ViewContext.HttpContext.Session.GetString("UserID")" />
+
 
 
 </div>
@@ -711,6 +714,7 @@
             var MODesc="";
                var CODesc="";
                var tempCOText = {};
+                let tempModuleText = {};
 
             $(document).ready(function () {
                            allowOnlyNumbers('.numeric-only');
@@ -857,15 +861,15 @@
                          })
 
 
-                         $('#drpStream').change(function () {
+                        //  $('#drpStream').change(function () {
 
-                                if (!validateSubjectFilters()) return;
+                        //         if (!validateSubjectFilters()) return;
 
-                            loadColleges(function () {
-                                setCollegesForCourseStream();
-                            });
-                               $("#btnDisplay").show();
-                        });
+                        //     loadColleges(function () {
+                        //         setCollegesForCourseStream();
+                        //     });
+                        //        $("#btnDisplay").show();
+                        // });
                                 // Show modal on link click
                         $('#btnAdvanceSearch').click(function (e) {
                           e.preventDefault();
@@ -1130,123 +1134,451 @@
 
 
 
-                       function showCOPopup(ctrlname) {
-                         const noOfCOs = document.getElementById(ctrlname).value.trim();
-
-                         if (!noOfCOs || isNaN(noOfCOs) || parseInt(noOfCOs) <= 0) {
-                             Swal.fire({
-                                 icon: 'warning',
-                                 title: 'Missing Input',
-                                 text: 'Please enter a valid number of COs before opening the form.',
-                                 confirmButtonColor: '#3085d6'
-                             });
-                             return;
-                         }
-
-                         const container = document.getElementById("coModuleContainer");
-                         container.innerHTML = "";
-
-                         const count = parseInt(noOfCOs);
-
-                         for (let i = 1; i <= count; i++) {
-                             const group = document.createElement("div");
-                             group.className = "mb-3 border-bottom pb-2";
-
-                             const desc = cachedCOText[i] || ""; // ✅ only show saved data
-
-                             group.innerHTML = `
-                                 <label class="form-label">CO Number</label>
-                                 <input type="text" class="form-control mb-2" value="${i}" readonly>
-                                 <label class="form-label">CO Description</label>
-                                 <textarea class="form-control" rows="2"
-                                           placeholder="Enter CO Description for CO ${i}"
-                                           oninput="cacheDescription(${i}, 1, this.value)">${desc}</textarea>
-                             `;
-
-                             container.appendChild(group);
-                         }
-
-                         const modalFooter = document.createElement("div");
-                         modalFooter.className = "modal-footer mt-3";
-                         modalFooter.innerHTML = `
-                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                             <button type="button" class="btn btn-primary" onclick="submitCODetails()">Submit</button>
-                         `;
-                         container.appendChild(modalFooter);
-
-                         const modal = new bootstrap.Modal(document.getElementById("coModuleModal"));
-                         modal.show();
-                     }
+                    
 
 
+                 //    function showModulePopup(ctrlName) {
+                 //         const noOfModules = document.getElementById(ctrlName).value.trim();
 
-                    function showModulePopup(ctrlName) {
-                         const noOfModules = document.getElementById(ctrlName).value.trim();
+                 //         if (!noOfModules || isNaN(noOfModules) || parseInt(noOfModules) <= 0) {
+                 //             Swal.fire({
+                 //                 icon: 'warning',
+                 //                 title: 'Missing Input',
+                 //                 text: 'Please enter a valid number of Modules before opening the form.',
+                 //                 confirmButtonColor: '#3085d6'
+                 //             });
+                 //             return;
+                 //         }
 
-                         if (!noOfModules || isNaN(noOfModules) || parseInt(noOfModules) <= 0) {
-                             Swal.fire({
-                                 icon: 'warning',
-                                 title: 'Missing Input',
-                                 text: 'Please enter a valid number of Modules before opening the form.',
-                                 confirmButtonColor: '#3085d6'
-                             });
-                             return;
-                         }
+                 //         const container = document.getElementById("ModuleContainer");
+                 //         container.innerHTML = "";
 
-                         const container = document.getElementById("ModuleContainer");
-                         container.innerHTML = "";
+                 //         const count = parseInt(noOfModules);
 
-                         const count = parseInt(noOfModules);
+                 //         for (let i = 1; i <= count; i++) {
+                 //             const group = document.createElement("div");
+                 //             group.className = "mb-3 border-bottom pb-2";
 
-                         for (let i = 1; i <= count; i++) {
-                             const group = document.createElement("div");
-                             group.className = "mb-3 border-bottom pb-2";
+                 //             const desc = cachedModuleText[i] || ""; // use only saved data
 
-                             const desc = cachedModuleText[i] || ""; // use only saved data
+                 //             group.innerHTML = `
+                 //                 <label class="form-label">Module Number</label>
+                 //                 <input type="text" class="form-control mb-2" value="${i}" readonly>
+                 //                 <label class="form-label">Module Description</label>
+                 //                 <textarea class="form-control" rows="3"
+                 //                           placeholder="Enter Module Description for Module - ${i}"
+                 //                           oninput="cacheDescription(${i}, 2, this.value)">${desc}</textarea>
+                 //             `;
 
-                             group.innerHTML = `
-                                 <label class="form-label">Module Number</label>
-                                 <input type="text" class="form-control mb-2" value="${i}" readonly>
-                                 <label class="form-label">Module Description</label>
-                                 <textarea class="form-control" rows="3"
-                                           placeholder="Enter Module Description for Module - ${i}"
-                                           oninput="cacheDescription(${i}, 2, this.value)">${desc}</textarea>
-                             `;
+                 //             container.appendChild(group);
+                 //         }
 
-                             container.appendChild(group);
-                         }
+                 //         const modalFooter = document.createElement("div");
+                 //         modalFooter.className = "modal-footer mt-3";
+                 //         modalFooter.innerHTML = `
+                 //             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                 //             <button type="button" class="btn btn-primary" onclick="submitModuleDetails()">Submit</button>
+                 //         `;
+                 //         container.appendChild(modalFooter);
 
-                         const modalFooter = document.createElement("div");
-                         modalFooter.className = "modal-footer mt-3";
-                         modalFooter.innerHTML = `
-                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                             <button type="button" class="btn btn-primary" onclick="submitModuleDetails()">Submit</button>
-                         `;
-                         container.appendChild(modalFooter);
-
-                         const modal = new bootstrap.Modal(document.getElementById("ModuleModal"));
-                         modal.show();
-                     }
+                 //         const modal = new bootstrap.Modal(document.getElementById("ModuleModal"));
+                 //         modal.show();
+                 //     }
 
 
 
-                     function cacheDescription(index, comoduleid, value) {
-                         if (comoduleid === 1) {
-                             tempCOText[index] = value;
-                         } else if (comoduleid === 2) {
-                             tempModuleText[index] = value;
-                         }
-                     }
+                 //     function cacheDescription(index, comoduleid, value) {
+                 //         if (comoduleid === 1) {
+                 //             tempCOText[index] = value;
+                 //         } else if (comoduleid === 2) {
+                 //             tempModuleText[index] = value;
+                 //         }
+                 //     }
 
-                 function cacheEditDescription(index, comoduleid, value) {
-                     if (comoduleid === 1) {
-                         tempCOText[index] = value;
-                     } else {
-                         tempModuleText[index] = value;
-                     }
-                 }
+                 //       function submitModuleDetails() {
+                 //             const moDescriptions = document.querySelectorAll('#ModuleContainer textarea');
+                 //             const result = [];
+
+                 //             // Collect and validate
+                 //             moDescriptions.forEach((textarea, index) => {
+                 //                 const value = textarea.value.trim();
+                 //                 result.push({
+                 //                     moNumber: index + 1,
+                 //                     moDescription: value
+                 //                 });
+                 //             });
+
+                 //             const hasBlank = result.some(mo => !mo.moDescription);
+                 //             if (hasBlank) {
+                 //                 Swal.fire('Error', 'Please enter all Module descriptions.', 'error');
+                 //                 return;
+                 //             }
+
+                 //             // Save to cachedModuleText on Submit
+                 //             cachedModuleText = {}; // clear previous
+                 //             result.forEach(mo => {
+                 //                 cachedModuleText[mo.moNumber] = mo.moDescription;
+                 //             });
+
+                 //             // Build MODesc string
+                 //             MODesc = result.map(mo => `${mo.moNumber}~${mo.moDescription}`).join('|');
+
+                 //             Swal.fire({
+                 //                 icon: 'success',
+                 //                 title: 'Submitted',
+                 //                 text: 'Module details submitted successfully.',
+                 //                 timer: 1500,
+                 //                 showConfirmButton: false
+                 //             });
+
+                 //             // Clear live temp
+                 //             tempModuleText = {};
+
+                 //             // Close modal
+                 //             const modal = bootstrap.Modal.getInstance(document.getElementById("ModuleModal"));
+                 //             modal.hide();
+                 //         }
+
+
+                 // function cacheEditDescription(index, comoduleid, value) {
+                 //     if (comoduleid === 1) {
+                 //         tempCOText[index] = value;
+                 //     } else {
+                 //         tempModuleText[index] = value;
+                 //     }
+                 // }
+
+                         //let cachedModuleText = {};
+       
+        //let MODesc = "";
+
+        function showModulePopup(ctrlName) {
+            const noOfModules = document.getElementById(ctrlName).value.trim();
+
+            if (!noOfModules || isNaN(noOfModules) || parseInt(noOfModules) <= 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Input',
+                    text: 'Please enter a valid number of Modules before opening the form.',
+                    confirmButtonColor: '#3085d6'
+                });
+                return;
+            }
+
+            renderModules(parseInt(noOfModules));
+
+            const modal = new bootstrap.Modal(document.getElementById("ModuleModal"));
+            modal.show();
+        }
+
+        function showCOPopup(ctrlName) {
+            const noOfCO = document.getElementById(ctrlName).value.trim();
+
+            if (!noOfCO || isNaN(noOfCO) || parseInt(noOfCO) <= 0) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Input',
+                    text: 'Please enter a valid number of CO before opening the form.',
+                    confirmButtonColor: '#3085d6'
+                });
+                return;
+            }
+
+            renderCO(parseInt(noOfCO));
+
+            const modal = new bootstrap.Modal(document.getElementById("coModuleModal"));
+            modal.show();
+        }
+
+        function renderModules(count) {
+            const container = document.getElementById("ModuleContainer");
+            container.innerHTML = "";
+
+            for (let i = 1; i <= count; i++) {
+                const desc =cachedModuleText[i] || ""; 
+
+                const group = document.createElement("div");
+                group.className = "mb-3 border-bottom pb-2 module-item";
+
+                group.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label">Module Number</label>
+                        <input type="checkbox" class="form-check-input delete-check" data-index="${i}">
+                    </div>
+                    <input type="text" class="form-control mb-2 module-number" value="${i}" readonly>
+                    <label class="form-label">Module Description</label>
+                    <textarea class="form-control module-desc" rows="3"
+                        placeholder="Enter Module Description for CO No - ${i}"
+                        oninput="cacheDescription(${i}, 2, this.value)">${desc}</textarea>
+                `;
+
+                container.appendChild(group);
+            }
+
+
+         
+            const modalFooter = document.createElement("div");
+            modalFooter.className = "modal-footer mt-3";
+            modalFooter.innerHTML = `
+                <button type="button" class="btn btn-danger" onclick="deleteSelectedModules()">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitModuleDetails()">Submit</button>
+            `;
+            container.appendChild(modalFooter);
+        }
+
+        function renderCO(count) {
+            const container = document.getElementById("coModuleContainer");
+            container.innerHTML = "";
+
+            for (let i = 1; i <= count; i++) {
+                const desc = cachedCOText[i] || "";
+
+                const group = document.createElement("div");
+                group.className = "mb-3 border-bottom pb-2 co-item";
+
+                group.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label">CO Number</label>
+                        <input type="checkbox" class="form-check-input delete-check" data-index="${i}">
+                    </div>
+                    <input type="text" class="form-control mb-2 module-number" value="${i}" readonly>
+                    <label class="form-label">CO Description</label>
+                    <textarea class="form-control co-desc" rows="3"
+                        placeholder="Enter CO Description for CO - ${i}"
+                        oninput="cacheDescription(${i}, 2, this.value)">${desc}</textarea>
+                `;
+
+                container.appendChild(group);
+            }
+
+
+
+            const modalFooter1 = document.createElement("div");
+            modalFooter1.className = "modal-footer mt-3";
+            modalFooter1.innerHTML = `
+                <button type="button" class="btn btn-danger" onclick="deleteSelectedCO()">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitCODetails()">Submit</button>
+            `;
+            container.appendChild(modalFooter1);
+        }
+
+      
+        function cacheDescription(index, comoduleid, value) {
+            if (comoduleid === 1) {
+                tempCOText[index] = value;
+            } else if (comoduleid === 2) {
+                tempModuleText[index] = value;
+                cachedModuleText[index] = value; // keep synced
+            }
+        }
+
+        function cacheEditDescription(index, comoduleid, value) {
+            if (comoduleid === 1) {
+                tempCOText[index] = value;
+            } else {
+                tempModuleText[index] = value;
+                cachedModuleText[index] = value; // keep synced
+            }
+        }
+
+         function deleteSelectedModules() {
+            const checkboxes = document.querySelectorAll('#ModuleContainer input[type="checkbox"]:checked');
+
+            if (checkboxes.length === 0) {
+                Swal.fire('Warning', 'Please select at least one module to delete.', 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Selected modules will be deleted.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // collect unchecked (remaining) modules
+                    const remaining = [];
+                    const allModules = document.querySelectorAll('#ModuleContainer .mb-3');
+                    allModules.forEach((group, i) => {
+                        const checkbox = group.querySelector('input[type="checkbox"]');
+                        if (!checkbox.checked) {
+                            const textarea = group.querySelector('textarea');
+                            remaining.push(textarea.value.trim());
+                        }
+                    });
+
+                    // rebuild cache with new numbering
+                    cachedModuleText = {};
+                    tempModuleText = {};
+                    remaining.forEach((desc, i) => {
+                        cachedModuleText[i + 1] = desc;
+                        tempModuleText[i + 1] = desc;
+                    });
+
+                    // update the "No of Modules" input value
+                    document.getElementById('noOfModules').value = remaining.length;
+
+                           // Rebuild only the modal body (not footer/header)
+                    const container = document.getElementById('ModuleContainer');
+                    container.innerHTML = ''; // clear only module fields
+
+                    remaining.forEach((desc, i) => {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input">
+                                    <label class="form-check-label">Module Number</label>
+                                    <input type="text" class="form-control" value="${i + 1}" readonly>
+                                </div>
+                                <label>Module Description</label>
+                                <textarea class="form-control"
+                                    oninput="cacheEditDescription(${i + 1}, 2, this.value)">${desc}</textarea>
+                            </div>
+                        `);
+                       
+                    });
+                     const modalFooter = document.createElement("div");
+            modalFooter.className = "modal-footer mt-3";
+            modalFooter.innerHTML = `
+                <button type="button" class="btn btn-danger" onclick="deleteSelectedModules()">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitModuleDetails()">Submit</button>
+            `;
+            container.appendChild(modalFooter);
+
+                    Swal.fire('Deleted!', 'Selected modules have been deleted.', 'success');
+                }
+            });
+        }
+
+        function deleteSelectedCO() {
+            const checkboxes = document.querySelectorAll('#coModuleContainer input[type="checkbox"]:checked');
+
+            if (checkboxes.length === 0) {
+                Swal.fire('Warning', 'Please select at least one module to delete.', 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "Selected CO(s) will be deleted.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // collect unchecked (remaining) modules
+                    const remaining = [];
+                    const allCO = document.querySelectorAll('#coModuleContainer .mb-3');
+                    allCO.forEach((group, i) => {
+                        const checkbox = group.querySelector('input[type="checkbox"]');
+                        if (!checkbox.checked) {
+                            const textarea = group.querySelector('textarea');
+                            remaining.push(textarea.value.trim());
+                        }
+                    });
+
+                    // rebuild cache with new numbering
+                    cachedCOText = {};
+                    tempCOText = {};
+                    remaining.forEach((desc, i) => {
+                        cachedCOText[i + 1] = desc;
+                        tempCOText[i + 1] = desc;
+                    });
+
+                    // update the "No of Modules" input value
+                    document.getElementById('noOfCO').value = remaining.length;
+
+                           // Rebuild only the modal body (not footer/header)
+                    const container = document.getElementById('coModuleContainer');
+                    container.innerHTML = ''; // clear only module fields
+
+                    remaining.forEach((desc, i) => {
+                        container.insertAdjacentHTML('beforeend', `
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input">
+                                    <label class="form-check-label">CO Number</label>
+                                    <input type="text" class="form-control" value="${i + 1}" readonly>
+                                </div>
+                                <label>CO Description</label>
+                                <textarea class="form-control"
+                                    oninput="cacheEditDescription(${i + 1}, 2, this.value)">${desc}</textarea>
+                            </div>
+                        `);
+
+                    });
+                     const modalFooter2 = document.createElement("div");
+            modalFooter2.className = "modal-footer mt-3";
+            modalFooter2.innerHTML = `
+                <button type="button" class="btn btn-danger" onclick="deleteSelectedCO()">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="submitCODetails()">Submit</button>
+            `;
+            container.appendChild(modalFooter2);
+
+                    Swal.fire('Deleted!', 'Selected modules have been deleted.', 'success');
+                }
+            });
+        }
+
+
+        function submitModuleDetails() {
+            debugger
+            const moDescriptions = document.querySelectorAll('#ModuleContainer .module-desc');
+            const result = [];
+
+            moDescriptions.forEach((textarea, index) => {
+                const value = textarea.value.trim();
+                result.push({
+                    moNumber: index + 1,
+                    moDescription: value
+                });
+            });
+
+            const hasBlank = result.some(mo => !mo.moDescription);
+            if (hasBlank) {
+                Swal.fire('Error', 'Please enter all Module descriptions.', 'error');
+                return;
+            }
+
+            // 🔹 Save to cache
+            // cachedModuleText = {};
+            tempModuleText = {};
+            result.forEach(mo => {
+                cachedModuleText[mo.moNumber] = mo.moDescription;
+                tempModuleText[mo.moNumber] = mo.moDescription;
+            });
+
+            // 🔹 Build MODesc string
+            MODesc = result.map(mo => `${mo.moNumber}~${mo.moDescription}`).join('|');
+
+            Swal.fire({
+                icon: 'success',
+                title: 'Submitted',
+                text: 'Module details submitted successfully.',
+                timer: 1500,
+                showConfirmButton: false
+            });
+
+            // 🔹 Close modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById("ModuleModal"));
+            modal.hide();
+
+            // 🔹 Sync textbox with latest count
+            document.getElementById("noOfModules").value = Object.keys(cachedModuleText).length;
+        }
+
 
                    function submitCODetails() {
+                       
                              const coDescriptions = document.querySelectorAll('#coModuleContainer textarea');
                              const result = [];
 
@@ -1286,50 +1618,7 @@
                              modal.hide();
                          }
 
-                   function submitModuleDetails() {
-                             const moDescriptions = document.querySelectorAll('#ModuleContainer textarea');
-                             const result = [];
-
-                             // Collect and validate
-                             moDescriptions.forEach((textarea, index) => {
-                                 const value = textarea.value.trim();
-                                 result.push({
-                                     moNumber: index + 1,
-                                     moDescription: value
-                                 });
-                             });
-
-                             const hasBlank = result.some(mo => !mo.moDescription);
-                             if (hasBlank) {
-                                 Swal.fire('Error', 'Please enter all Module descriptions.', 'error');
-                                 return;
-                             }
-
-                             // Save to cachedModuleText on Submit
-                             cachedModuleText = {}; // clear previous
-                             result.forEach(mo => {
-                                 cachedModuleText[mo.moNumber] = mo.moDescription;
-                             });
-
-                             // Build MODesc string
-                             MODesc = result.map(mo => `${mo.moNumber}~${mo.moDescription}`).join('|');
-
-                             Swal.fire({
-                                 icon: 'success',
-                                 title: 'Submitted',
-                                 text: 'Module details submitted successfully.',
-                                 timer: 1500,
-                                 showConfirmButton: false
-                             });
-
-                             // Clear live temp
-                             tempModuleText = {};
-
-                             // Close modal
-                             const modal = bootstrap.Modal.getInstance(document.getElementById("ModuleModal"));
-                             modal.hide();
-                         }
-
+                 
 
 
                          function showAddSubjectModal() {
@@ -1698,8 +1987,9 @@
                              "No of Modules": document.getElementById("noOfModules")?.value?.trim(),
                              "No of CO's": document.getElementById("noOfCO")?.value?.trim(),
                               "Course": document.getElementById("drpCourse")?.value?.trim(),
-                             // "Stream": document.getElementById("drpStream")?.value?.trim(),
+                             "Stream": document.getElementById("drpStream")?.value?.trim(),
                              "Semester": document.getElementById("drpSemester")?.value?.trim(),
+                             "colleges":document.getElementById("ddlColleges")?.value?.trim(),
                          };
 
                          // Loop through all fields
@@ -1807,8 +2097,9 @@
                              url: 'https://localhost:7141/api/Subject/GetAllSemester',
                              type: 'GET',
                               beforeSend: function (xhr) {
-                              xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                              xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                      xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                      xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                               },
                              success: function (data) {
@@ -1834,8 +2125,9 @@
                              url: 'https://localhost:7141/api/Subject/GetAllSubjectType',
                              type: 'GET',
                              beforeSend: function (xhr) {
-                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                             xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                              },
                              success: function (data) {
@@ -1907,8 +2199,9 @@
                              url: 'https://localhost:7141/api/Subject/GetAllTemplates',
                              type: 'GET',
                               beforeSend: function (xhr) {
-                               xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                               xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                       xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                                },
                              success: function (data) {
@@ -1950,136 +2243,87 @@
                          const isValid = validateSubjectForm();
 
                          if (isValid) {
-                             submitCommonSubject();
+                             submitSubject();
                          }
                      }
 
-                    
 
 
 
 
 
-                       function submitSubject() {
 
-                         var colleges = $('#ddlColleges').val();
-                         var collegeIdsCsv = colleges ? colleges.join(",") : "";
+          function submitSubject() {
+            var formData = new FormData();
 
+            function getValue(selector) {
+                var val = $(selector).val();
+                return val === "" ? "0" : val;
+            }
 
-                         var formData = new FormData();
+            // Multi-select streams & colleges
+            var streamIds = $("#drpStream").val() || [];
+            var collegeIds = $("#ddlColleges").val() || [];
 
+            formData.append('StreamIDs', streamIds.join(","));   // 🔑 changed
+            formData.append('CollegeIDs', collegeIds.join(",")); // 🔑 changed
 
-                         function getValue(selector) {
-                             var val = $(selector).val();
-                             return val === "" ? "0" : val;
-                         }
+            formData.append('CourseID', $('#drpCourse').val());
+            formData.append('SemesterID', $('#drpSemester').val());
+            formData.append('Regulation_Year', $('#txtRegulation').val());
+            formData.append('Regulation_Subject_Code', $('#txtRegulationSubjectCode').val());
+            formData.append('Subject_Code', $('#txtSubjectCode').val());
+            formData.append('Subject_Name', $('#txtSubjectName').val());
+            formData.append('Subject_Type_ID', $('#drpSubjectType').val());
 
-                         // Add all form data with proper empty value handling
-                         formData.append('CourseID', $('#drpCourse').val());
-                         formData.append('StreamID', $('#drpStream').val());
-                         formData.append('SemesterID', $('#drpSemester').val());
-                         formData.append('Regulation_Year', $('#txtRegulation').val());
-                         formData.append('Regulation_Subject_Code', $('#txtRegulationSubjectCode').val());
-                         formData.append('Subject_Code', $('#txtSubjectCode').val());
-                         formData.append('Subject_Name', $('#txtSubjectName').val());
-                         formData.append('Subject_Type_ID', $('#drpSubjectType').val());
-                                 // Get selected radio values
-                         var isElective = $("input[name='rdCoreElective']:checked").val();
-                         var isGradial = $("input[name='gradeNongrade']:checked").val();
+            var isElective = $("input[name='rdCoreElective']:checked").val();
+            var isGradial = $("input[name='gradeNongrade']:checked").val();
+            formData.append('IsElective', isElective === "0");
+            formData.append('IsGradial', isGradial === "1");
 
-                         // Append to formData (convert to boolean if needed, or send as string/int)
-                         formData.append('IsElective', isElective === "0");
-                         formData.append('IsGradial', isGradial === "1");
+            formData.append('TemplateID', $('#drpTemplate').val());
+            formData.append('Credit_Point', $('#txtCreditPoint').val());
+            formData.append('NoOfModules', $('#noOfModules').val());
+            formData.append('MODesc', MODesc || "");
+            formData.append('NoOfCO', $('#noOfCO').val());
+            formData.append('CODesc', CODesc || "");
 
-                         formData.append('TemplateID', $('#drpTemplate').val());
-                         formData.append('Credit_Point', $('#txtCreditPoint').val());
-                         formData.append('NoOfModules', $('#noOfModules').val());
-                         formData.append('MODesc',MODesc|| ""); // Handle ModuleDesc requirement
-                         formData.append('NoOfCO', $('#noOfCO').val());
-                         formData.append('CODesc',  CODesc || ""); // Handle CODesc requirement
+            formData.append('Full_Marks', getValue('#txtMaxMarks'));
+            formData.append('Min_Marks', getValue('#txtMinMarks'));
+            formData.append('Pass_Marks', getValue('#txtPassMarks'));
+            formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_Marks'));
+            formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_Marks'));
+            formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_Marks'));
+            formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_Marks'));
+            formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_Marks'));
+            formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_Marks'));
 
-                         // Numeric fields with proper handling
-                         formData.append('Full_Marks', getValue('#txtMaxMarks'));
-                         formData.append('Pass_Marks', getValue('#txMinMarks'));
-                         formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_Marks'));
-                         formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_Marks'));
-                         formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_Marks'));
-                         formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_Marks'));
-                         formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_Marks'));
-                         formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_Marks'));
-                         formData.append('Total_marks', getValue('#txtTotalMarks'));
-                         formData.append('Total_Credit_Earned', getValue('#txtCreditEarned'));
-                         formData.append('Credit_GPA', $('#txtCreditGPA').val() || "0");
+            formData.append('IsActive', $('#chkActive').is(':checked'));
 
-                         // formData.append('CollegeIDs', collegeIdsCsv);
-                         formData.append('IsActive', $('#chkActive').is(':checked'));
+            $.ajax({
+                url: 'https://localhost:7141/api/Subject/SaveSubject',
+                type: 'POST',
+                beforeSend: function (xhr) {
+                    xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+                },
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (res) {
+                    Swal.fire('Success', res.message, 'success');
+                    $('#addSubjectModal').modal('hide');
+                },
+                error: function (xhr) {
+                    var errorMsg = xhr.responseJSON?.title || 'Failed to save subject.';
+                    if (xhr.responseJSON?.errors) {
+                        errorMsg += '\n' + Object.values(xhr.responseJSON.errors).flat().join('\n');
+                    }
+                    Swal.fire('Error', errorMsg, 'error');
+                }
+            });
+        }
 
-                         // // Add file if selected
-                         // var fileInput = $('#txtSyllabusFile')[0];
-                         // if (fileInput.files.length > 0) {
-                         //     formData.append('Syllabus', fileInput.files[0]);
-                         // }
-
-                         $.ajax({
-                             url: 'https://localhost:7141/api/Subject/SaveSubject',
-                             type: 'POST',
-                             data: formData,
-                             contentType: false,
-                             processData: false,
-                             success: function (res) {
-                                 Swal.fire('Success', res.message, 'success');
-                                 $('#addSubjectModal').modal('hide');
-
-                                 var activeTab = $('#subjectSubTabs .nav-link.active').data('bsTarget');
-                                 if(activeTab=='#common-subjects') {
-                                     $('#btnCommonAdd').show();
-                                     $('#btnCollegeAdd').hide()
-                                     table.destroy();
-                                     // GetAllCommonSubjects();
-
-                                 }
-                                 else if(activeTab=='#individual-college') {
-                                     table1.destroy();
-                                     GetAllIndividualSubjects();
-                                      $('#btnCommonAdd').hide();
-                                      $('#btnCollegeAdd').show()
-                                 }
-                                
-                                 loadSubjectType();
-                                 // loadCoreElective();
-                                 loadTemplates();
-                                 $('#txtRegulation').val('');
-                                 $('#txtRegulationSubjectCode').val('');
-                                 $('#txtSubjectCode').val('');
-                                 $('#txtSubjectName').val('');
-                                 $('#txtCreditPoint').val('');
-                                 $('#noOfModules').val('');
-                                 MODesc="";
-                                 $('#noOfCO').val('');
-                                 $('#txtMaxMarks').val('');
-                                 $('#txMinMarks').val('');
-                                 $('#txtTheory_END_SEM_Max_Marks').val('');
-                                 $('#txTheory_END_SEM_min_Marks').val('');
-                                 $('#txtTheory_Internal_Max_Marks').val('');
-                                 $('#txtPRACT_External_Max_Marks').val('');
-                                 $('#txtPRACT_External_Min_Marks').val('');
-                                 $('#txtPRACT_Internal_Max_Marks').val('');
-                                 $('#txtTotalMarks').val('');
-                                 $('#txtCreditEarned').val('');
-                                 $('#txtCreditGPA').val('');
-                                 $('#chkActive').checked = true; // Reset to checked state
-                                 // $('#txtSyllabusFile').val('');
-
-                             },
-                             error: function (xhr) {
-                                 var errorMsg = xhr.responseJSON?.title || 'Failed to save subject.';
-                                 if (xhr.responseJSON?.errors) {
-                                     errorMsg += '\n' + Object.values(xhr.responseJSON.errors).flat().join('\n');
-                                 }
-                                 Swal.fire('Error', errorMsg, 'error');
-                             }
-                         });
-                     }
 
                      function submitCommonSubject() {
                          debugger
@@ -2090,21 +2334,25 @@
                          var formData = new FormData();
 
 
-                         function getValue(selector) {
-                             var val = $(selector).val();
-                             return val === "" ? "0" : val;
-                         }
+                    function getValue(selector) {
+                        var el = $(selector);
+                        if (el.length === 0) return "0";   // default if input not found
+                        var val = el.val();
+                        return (val === "" || val === null) ? "0" : val;  // always return "0" instead of null
+                    }
 
 
+
+                         formData.append('Course_id', $('#drpCourse').val());
+                         formData.append('sem_id', $('#drpSemester').val());
                          formData.append('Regulation_Year', $('#txtRegulation').val());
                          formData.append('Regulation_Subject_Code', $('#txtRegulationSubjectCode').val());
                          formData.append('Subject_Code', $('#txtSubjectCode').val());
                          formData.append('Subject_Name', $('#txtSubjectName').val());
                          formData.append('Subject_Type_ID', $('#drpSubjectType').val());
-                                 // Get selected radio values
+                         // Get selected radio values
                          var isElective = $("input[name='rdCoreElective']:checked").val();
                          var isGradial = $("input[name='gradeNongrade']:checked").val();
-
                          // Append to formData (convert to boolean if needed, or send as string/int)
                          formData.append('IsElective', isElective === "0");
                          formData.append('IsGradial', isGradial === "1");
@@ -2141,10 +2389,10 @@
                              contentType: false,
                              processData: false,
                              beforeSend: function (xhr) {
-                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                             xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                    xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
 
-                             },
+                            },
                              success: function (res) {
                                  Swal.fire('Success', res.message, 'success');
                                  $('#addSubjectModal').modal('hide');
@@ -2161,7 +2409,7 @@
                                  MODesc="";
                                  $('#noOfCO').val('');
                                  $('#txtMaxMarks').val('');
-                                 $('#txMinMarks').val('');
+                                 $('#txtMinMarks').val('');
                                  $('#txtTheory_END_SEM_Max_Marks').val('');
                                  $('#txTheory_END_SEM_min_Marks').val('');
                                  $('#txtTheory_Internal_Max_Marks').val('');
@@ -2240,8 +2488,9 @@
                              contentType: false,
                              processData: false,
                               beforeSend: function (xhr) {
-                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                             xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                              },
                              success: function (res) {
@@ -2306,8 +2555,9 @@
                          $.ajax({
                              url: 'https://localhost:7141/api/Subject/GetColleges',
                              beforeSend: function (xhr) {
-                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                             xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                              },
                              success: function (data) {
@@ -2426,8 +2676,9 @@
                                     url: 'https://localhost:7141/api/Subject/GetCommonSubjectsByID',
                                     type: 'GET',
                                     beforeSend: function (xhr) {
-                                        xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                                        xhr.setRequestHeader('userID', $('#hdnUserid').val());
+                                               xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                            xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
                                     },
                                     data: { id: subjectId },
                                     success: function (data) {
@@ -2795,8 +3046,9 @@
                              contentType: false,
                              processData: false,
                              beforeSend: function (xhr) {
-                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                             xhr.setRequestHeader('userID', $('#hdnUserid').val());// Set dynamic header
+                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
 
                              },
                              success: function (res) {
@@ -3705,8 +3957,9 @@
                                 };
                             },
                             beforeSend: function (xhr) {
-                                xhr.setRequestHeader("collegeID", $('#hdnCollegeID').val());
-                                xhr.setRequestHeader("userID", $('#hdnUserID').val());
+                                        xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+                                        xhr.setRequestHeader('userID', $('#hdnUserID').val());
+
                             },
                             dataSrc: ''
                         },

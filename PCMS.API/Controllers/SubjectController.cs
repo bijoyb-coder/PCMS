@@ -133,6 +133,8 @@ namespace PCMS.API.Controllers
         {
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
             var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
+
+
             try
             {
                 // Handle file upload if present
@@ -169,6 +171,7 @@ namespace PCMS.API.Controllers
 
                 dto.CollegeID = Convert.ToInt16(collegeID.ToString());
                 dto.CreatedBy = Convert.ToInt16(userID.ToString()); ; // Or get from authentication
+
                 bool result = await _repository.SaveSubjectAsync(dto, collegeID);
 
                 return result
