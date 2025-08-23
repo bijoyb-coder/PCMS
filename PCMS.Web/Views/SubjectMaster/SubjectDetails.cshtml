@@ -856,6 +856,7 @@
                          });
                           
                          $("#drpCourse").change(function(){
+                             $("#drpStream").val(null).trigger("change");
                              loadStream();
 
                          })
@@ -1291,6 +1292,7 @@
         }
 
         function renderModules(count) {
+             debugger
             const container = document.getElementById("ModuleContainer");
             container.innerHTML = "";
 
@@ -1328,6 +1330,7 @@
         }
 
         function renderCO(count) {
+            debugger
             const container = document.getElementById("coModuleContainer");
             container.innerHTML = "";
 
@@ -1346,7 +1349,7 @@
                     <label class="form-label">CO Description</label>
                     <textarea class="form-control co-desc" rows="3"
                         placeholder="Enter CO Description for CO - ${i}"
-                        oninput="cacheDescription(${i}, 2, this.value)">${desc}</textarea>
+                        oninput="cacheDescription(${i}, 1, this.value)">${desc}</textarea>
                 `;
 
                 container.appendChild(group);
@@ -1368,6 +1371,7 @@
         function cacheDescription(index, comoduleid, value) {
             if (comoduleid === 1) {
                 tempCOText[index] = value;
+                cachedCOText[index]=value;
             } else if (comoduleid === 2) {
                 tempModuleText[index] = value;
                 cachedModuleText[index] = value; // keep synced
@@ -1377,6 +1381,7 @@
         function cacheEditDescription(index, comoduleid, value) {
             if (comoduleid === 1) {
                 tempCOText[index] = value;
+                cachedCOText[index]=value;
             } else {
                 tempModuleText[index] = value;
                 cachedModuleText[index] = value; // keep synced
@@ -2065,31 +2070,39 @@
                              }
                          });
                      }
-                     function loadStream()
-                     {
-                         var cid = $("#drpCourse").val();
-                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllStreams',
-                             type: 'GET',
-                              data: {courseid:cid},
-                              beforeSend: function (xhr) {
+                             function loadStream() {
+                            var cid = $("#drpCourse").val();
+                            $.ajax({
+                                url: 'https://localhost:7141/api/Subject/GetAllStreams',
+                                type: 'GET',
+                                data: { courseid: cid },
+                                beforeSend: function (xhr) {
                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                                 },
-                             success: function (data) {
-                                                              
-                                 $.each(data, function (i, item) {
-                                     $('#drpStream').append($('<option>', {
-                                           value: item.streamid,
-                                         text: item.streamName
-                                     }));
-                                     
-                                 });
-                             },
-                             error: function () {
-                                 console.error('Failed to load Streams');
-                             }
-                         });
-                     }
+                                },
+                                success: function (data) {
+                    
+                                    $("#drpStream").empty().trigger("change");
+
+                   
+                                    $("#drpStream").append('<option></option>');
+
+                   
+                                    $.each(data, function (i, item) {
+                                        $('#drpStream').append($('<option>', {
+                                            value: item.streamid,
+                                            text: item.streamName
+                                        }));
+                                    });
+
+                   
+                                    $("#drpStream").trigger("change");
+                                },
+                                error: function () {
+                                    console.error('Failed to load Streams');
+                                }
+                            });
+                        }
+
 
                      function loadSemester()
                      {
