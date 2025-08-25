@@ -1,4 +1,5 @@
-﻿using PCMS.Core.Models;
+﻿using DocumentFormat.OpenXml.Drawing;
+using PCMS.Core.Models;
 using System.Collections.Generic;
 using System.Data;
 
@@ -36,5 +37,8 @@ namespace PCMS.Infrastructure.Repositories
         public DataTable GetSubjectExcelData(string collegeId,int? courseId, int? semesterId, int? year, int? set, int? streamId);
         List<SubjectMaster> GetAllSubjects(string CurrentcollegeId, string collegeids);
         List<SubjectMaster> GetSubjectsByCourseSemester(string collegeId, int? CourseID, int? SemesterID);
+
+
+        bool CheckDuplicateCode(string collegeid, string subject_code);
     }
 }

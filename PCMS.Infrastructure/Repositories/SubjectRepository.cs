@@ -1088,6 +1088,28 @@ namespace PCMS.Infrastructure.Repositories
             return data;
         }
 
+
+        public bool CheckDuplicateCode(string collegeid, string subject_code)
+        {
+            bool exists = false;
+            var connectionString = _connectionResolver.GetConnectionString(collegeid);
+            using (SqlConnection conn = new SqlConnection(connectionString))
+            {
+                using (SqlCommand cmd = new SqlCommand("Proc_Check_SubjectCode", conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    cmd.Parameters.AddWithValue("@p_regulation_Subject_code", subject_code);
+
+                    conn.Open();
+                    var result = cmd.ExecuteScalar();
+                    exists = result != null && Convert.ToInt32(result) > 0;
+                }
+            }
+
+            return exists;
+
+        }
+
     }
 }
 

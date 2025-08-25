@@ -663,5 +663,17 @@ namespace PCMS.API.Controllers
         }
 
 
+        [HttpGet("CheckDuplicateCode")]
+        public IActionResult CheckDuplicateCode(string subjectCode)
+        {
+            bool isDuplicate = false;
+            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+
+            isDuplicate = _repository.CheckDuplicateCode(collegeID, subjectCode);
+
+            return Ok(new { isDuplicate });
+        }
+
+
     }
 }
