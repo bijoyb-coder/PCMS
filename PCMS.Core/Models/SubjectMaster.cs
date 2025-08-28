@@ -7,11 +7,25 @@ using System.Threading.Tasks;
 
 namespace PCMS.Core.Models
 {
+
+
+    public class SubjectCO
+    {
+        public int CO_ID { get; set; }
+        public string? CO_Description { get; set; }
+    }
+
+    public class SubjectModule
+    {
+        public int Module_ID { get; set; }
+        public string? Module_Description { get; set; }
+    }
+
     public class SubjectMaster
     {
         public int CourseID { get; set; }
         public string CourseName { get; set; }
-        public int StreamID { get; set; }
+        public string StreamIDs { get; set; }
         public string StreamName { get; set; }
         public int SemesterID { get; set; }
         public string SemesterName { get; set; }
@@ -26,6 +40,7 @@ namespace PCMS.Core.Models
         public string Subject_Type { get; set; }
         public string IsGradial { get; set; }
         public string Full_Marks { get; set; }
+        public string min_marks { get; set; }
         public string Pass_Marks { get; set; }
         public string End_Sem_max { get; set; }
         public string End_sem_min { get; set; }
@@ -55,7 +70,9 @@ namespace PCMS.Core.Models
         public string CollegeIDs { get; set; }
         public string  college_shortNames { get; set; }
         public bool isMapped { get; set; }
-       
+        public List<SubjectCO> COs { get; set; } = new List<SubjectCO>();
+        public List<SubjectModule> Modules { get; set; } = new List<SubjectModule>();
+
     }
 
     

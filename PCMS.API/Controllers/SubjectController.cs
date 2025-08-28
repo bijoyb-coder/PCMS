@@ -334,28 +334,7 @@ namespace PCMS.API.Controllers
             }
         }
 
-        [HttpPost("UpdateSubject")]
-        public async Task<IActionResult> UpdateSubject([FromForm] RequestSubjectEdit dto)
-        {
-            try
-            {
-
-
-                var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-                var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
-
-                dto.updatedBy = Convert.ToInt16(userID.ToString()); ; // Or get from authentication
-                bool result = await _repository.UpdateSubjectAsync(dto, collegeID);
-
-                return result
-                    ? Ok(new { status = "success", message = "Subject Updated successfully." })
-                    : BadRequest(new { status = "error", message = "Updatation failed." });
-            }
-            catch (Exception ex)
-            {
-                return StatusCode(500, new { status = "error", message = ex.Message });
-            }
-        }
+       
 
         [HttpGet("SetColleges")]
         public IActionResult SetColleges(int courseid, int streamid, int batchyear, int sem_id)
@@ -439,33 +418,33 @@ namespace PCMS.API.Controllers
             return Ok(result); // returns true or false
         }
 
-        [HttpPost("FilterSubjects")]
-        public IActionResult FilterSubjects([FromBody] SubjectFilterRequest request)
-        {
-            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            try
-            {
-                var result = _repository.FilterSubjects(
-                    request.CourseId,
-                    request.StreamId,
-                    request.SemesterId,
-                    request.BatchYear,
-                    request.SetOfSubject,
-                    request.CollegeIds,
-                    request.ContainWords,
-                    collegeID
+        //[HttpPost("FilterSubjects")]
+        //public IActionResult FilterSubjects([FromBody] SubjectFilterRequest request)
+        //{
+        //    var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+        //    try
+        //    {
+        //        var result = _repository.FilterSubjects(
+        //            request.CourseId,
+        //            request.StreamId,
+        //            request.SemesterId,
+        //            request.BatchYear,
+        //            request.SetOfSubject,
+        //            request.CollegeIds,
+        //            request.ContainWords,
+        //            collegeID
 
-                );
+        //        );
 
-                //return Ok(result);
-                return Ok(new { data = result });
-            }
-            catch (Exception ex)
-            {
-                // Log exception if needed
-                return StatusCode(500, new { message = "Error occurred while processing the request.", error = ex.Message });
-            }
-        }
+        //        //return Ok(result);
+        //        return Ok(new { data = result });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log exception if needed
+        //        return StatusCode(500, new { message = "Error occurred while processing the request.", error = ex.Message });
+        //    }
+        //}
 
         [HttpGet("GetAllBatchYear")]
         public IActionResult GetBatchYear()
@@ -673,6 +652,7 @@ namespace PCMS.API.Controllers
 
             return Ok(new { isDuplicate });
         }
+
 
 
     }

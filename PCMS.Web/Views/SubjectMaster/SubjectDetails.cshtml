@@ -634,74 +634,74 @@
 
     </div>
 </div>
-<!-- ================== CO Modal ================== -->
-<div class="modal fade" id="coModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add COs</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-
-                <!-- Global Radio Buttons for CO -->
-                <div class="mb-3">
-                    <label class="me-3"><input type="radio" name="coDescOption" value="no"> No Description</label>
-                    <label><input type="radio" name="coDescOption" value="yes" checked> Description</label>
+    <!-- ================== CO Modal ================== -->
+    <div class="modal fade" id="coModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add COs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
+                <div class="modal-body">
 
-                <!-- Container for CO entries -->
-                <div id="coContainer"></div>
+                    <!-- Global Radio Buttons for CO -->
+                    <div class="mb-3">
+                        <label class="me-3"><input type="radio" name="coDescOption" value="no"> No Description</label>
+                        <label><input type="radio" name="coDescOption" value="yes" checked> Description</label>
+                    </div>
 
-                <!-- Action Buttons -->
-                <div class="mt-3">
-                    <button type="button" class="btn btn-success" id="btnAddCO">+ Add CO</button>
-                    <button type="button" class="btn btn-danger d-none" id="btnDeleteSelected">Delete Selected</button>
+                    <!-- Container for CO entries -->
+                    <div id="coContainer"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-success" id="btnAddCO">+ Add CO</button>
+                        <button type="button" class="btn btn-danger d-none" id="btnDeleteSelected">Delete Selected</button>
+                    </div>
+
                 </div>
-
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="btnSubmitCOs">Submit</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btnSubmitCOs">Submit</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
 
-<!-- ================== Module Modal ================== -->
-<div class="modal fade" id="ModuleModal" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Add Modules</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-
-                <!-- Global Radio Buttons for Modules -->
-                <div class="mb-3">
-                    <label class="me-3"><input type="radio" name="moDescOption" value="no" > No Description</label>
-                    <label><input type="radio" name="moDescOption" value="yes" checked> Description</label>
+    <!-- ================== Module Modal ================== -->
+    <div class="modal fade" id="ModuleModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Modules</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
+                <div class="modal-body">
 
-                <!-- Container for Module entries -->
-                <div id="moContainer"></div>
+                    <!-- Global Radio Buttons for Modules -->
+                    <div class="mb-3">
+                        <label class="me-3"><input type="radio" name="moDescOption" value="no" > No Description</label>
+                        <label><input type="radio" name="moDescOption" value="yes" checked> Description</label>
+                    </div>
 
-                <!-- Action Buttons -->
-                <div class="mt-3">
-                    <button type="button" class="btn btn-success" id="btnAddMO">+ Add Module</button>
-                    <button type="button" class="btn btn-danger d-none" id="btnDeleteSelectedmo">Delete Selected</button>
+                    <!-- Container for Module entries -->
+                    <div id="moContainer"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-success" id="btnAddMO">+ Add Module</button>
+                        <button type="button" class="btn btn-danger d-none" id="btnDeleteSelectedmo">Delete Selected</button>
+                    </div>
+
                 </div>
-
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary" id="btnSubmitModules">Submit</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" id="btnSubmitModules">Submit</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
 
 
@@ -722,6 +722,8 @@
 
 <input type="hidden" id="hdnCollegeID" value="@ViewContext.HttpContext.Session.GetString("collegID")" />
 <input type="hidden" id="hdnUserID" value="@ViewContext.HttpContext.Session.GetString("UserID")" />
+<input type="hidden" id="hdnSubjectId" />
+
 
 
 
@@ -774,8 +776,10 @@
 </html> *@
 @section Scripts {
     <script>
-                    let coCounter = 0;
+        let suppressDropdownChange = false;
+        let coCounter = 0;
         let ModuleCounter = 0;
+        let Editmode=false;
 
         /* ---------- block factories ---------- */
         function createCOBlock(coNumber, descText = "") {
@@ -1290,22 +1294,14 @@
                              allowClear: true
                          });
 
-                         $("#drpCourse").change(function(){
-                             $("#drpStream").val(null).trigger("change");
-                             loadStream();
+                         // $("#drpCourse").change(function(){
+                         //     $("#drpStream").val(null).trigger("change");
+                         //     loadStream();
+                         //     GetSubjectsByCourseID();
 
-                         })
+                         // })
 
 
-                        //  $('#drpStream').change(function () {
-
-                        //         if (!validateSubjectFilters()) return;
-
-                        //     loadColleges(function () {
-                        //         setCollegesForCourseStream();
-                        //     });
-                        //        $("#btnDisplay").show();
-                        // });
                                 // Show modal on link click
                         $('#btnAdvanceSearch').click(function (e) {
                           e.preventDefault();
@@ -1331,7 +1327,7 @@
                       width: '100%',
                       dropdownParent: $('#advanceSearchModal')
                     });
-                    Displayresult();
+                   // Displayresult();
 
                     function validateMarks() {
                             let minVal = parseInt($('#txtMinMarks').val().trim(), 10);
@@ -1811,57 +1807,7 @@
                              }
                          });
                      }
-                     //  var table;
-                     //   var table1
-                     //   function GetAllCommonSubjects() {
-                     //     table = $('#commonSubjectsTable').DataTable({
-                     //         responsive: true,
-                     //         "dom": '<"top-wrapper"lf>rt<"bottom"ip>',
-                     //         "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-                     //         "language": {
-                     //             "lengthMenu": "Show _MENU_ entries",
-                     //             "search": "Search:"
-                     //         },
-                     //         ajax: {
-                     //             url: 'https://localhost:7141/api/Subject/GetCommonSubjects',
-                     //             dataSrc: '',
-                     //             cache: false,
-                     //             beforeSend: function (xhr) {
-                     //                xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                     //             }
-                     //         },
-                     //         columns: [
-                     //             { data: 'regulation_Subject_Code' },
-                     //             { data: 'subject_Code' },
-                     //             { data: 'subject_Name' },
-                     //             { data: 'regulation_Year' },
-                     //             { data: 'isElective' },
-                     //             { data: 'subject_Type' },
-                     //             { data: 'full_Marks' },
-                     //             { data: 'credit_Point' },
-                     //             { data: 'college_shortNames' },
-                     //             {
-                     //                 data: null,
-                     //                 render: function (data, type, row) {
-                     //                     let iconsHtml = '';
-                     //                     if (row.moDesc && row.moDesc.trim() !== '') {
-                     //                         iconsHtml += '<span class="view" title="View Module Description">' +
-                     //                             '<i class="bi bi-journal-text text-success" onclick="viewModuleDescription(\'' + encodeURIComponent(row.moDesc) + '\')"></i>' +
-                     //                             '</span>';
-                     //                     }
-                     //                     return iconsHtml;
-                     //                 }
-                     //             },
-                     //             {
-                     //                 data: 'subject_ID',
-                     //                 render: function (data) {
-                     //                     $('#hdnSubjectId').val(data);
-                     //                     return '<button class="btn btn-sm btn-primary edit-subject" data-id="' + data + '">Edit</button>';
-                     //                 }
-                     //             }
-                     //         ]
-                     //     });
-                     // }
+                    
 
 
 
@@ -1934,71 +1880,7 @@
 
 
 
-                     function GetAllIndividualSubjects()
-                     {
-
-                         table1= $('#InvidualSubjectsTable').DataTable({
-                              responsive: true,
-                             "dom": '<"top-wrapper"lf>rt<"bottom"ip>', // 'l' = length, 'f' = filter (search)
-                             "lengthMenu": [ [10, 25, 50, -1], [10, 25, 50, "All"] ],
-                             "language": {
-                             "lengthMenu": "Show _MENU_ entries", // Customize "Show entries" text
-                             "search": "Search:", // Optional: Add/remove "Search:" label
-                             },
-                             ajax: {
-                                 url: 'https://localhost:7141/api/Subject/GetIndividualSubjects',
-                                 dataSrc: '',
-                                 cache: false,
-                                 beforeSend: function (xhr) {
-                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                                 }
-
-                             },
-                             columns: [
-                                 { data: 'regulation_Subject_Code' },
-                                 { data: 'subject_Code' },
-                                 { data: 'subject_Name' },
-                                 { data: 'regulation_Year' },
-                                 { data: 'isElective' },
-                                 { data: 'subject_Type' },
-                                 { data: 'full_Marks' },
-                                 { data: 'credit_Point' },
-                                 {
-                                     data: null,
-                                     render: function (data, type, row) {
-                                         let iconsHtml = '';
-
-                                         // // Syllabus PDF icon
-                                         // if (row.syllabus && row.syllabus.trim() !== '') {
-                                         //     iconsHtml += '<span class="view me-2" title="View Syllabus">' +
-                                         //                  '<i class="bi bi-file-earmark-pdf-fill text-danger" onclick="viewSyllabus(\'' + row.syllabus + '\')"></i>' +
-                                         //                  '</span>';
-                                         // }
-
-                                         // Module Description icon
-                                         if (row.moDesc && row.moDesc.trim() !== '') {
-                                             iconsHtml += '<span class="view" title="View Module Description">' +
-                                                          '<i class="bi bi-journal-text text-success" onclick="viewModuleDescription(\'' + encodeURIComponent(row.moDesc) + '\')"></i>' +
-                                                          '</span>';
-                                         }
-
-                                         return iconsHtml;
-                                     }
-                                  },
-
-
-                                  {
-                                     data: 'subject_ID',
-                                     render: function (data, type, row) {
-                                         return '<button class="btn btn-sm btn-primary edit-subject-College" data-id="' + data + '">Edit</button>';
-                                    }
-                                 }
-
-
-                             ]
-                         });
-                     }
-
+                    
 
 
                 function Displayresult()
@@ -2288,7 +2170,15 @@
                          const isValid = validateSubjectForm();
 
                          if (isValid) {
-                             submitSubject();
+                             debugger
+                             if(Editmode==false)
+                             {
+                                submitSubject();
+                             }
+                             else
+                             {
+                                 UpdateCommonSubject();
+                             }
                          }
                      }
 
@@ -2410,7 +2300,7 @@
                          formData.append('TemplateID', $('#drpTemplate').val());
                          formData.append('Credit_Point', $('#txtCreditPoint').val());
                          formData.append('NoOfModules', $('#noOfModules').val());
-                         formData.append('MODesc',MODesc|| ""); // Handle ModuleDesc requirement
+                        formData.append('MODesc', $('#hdnModules').val());
                          formData.append('NoOfCO', $('#noOfCO').val());
                          formData.append('CODesc',  CODesc || ""); // Handle CODesc requirement
 
@@ -2483,122 +2373,7 @@
                          });
                      }
 
-                      function submitCollegeSubject() {
-                         var formData = new FormData();
-
-
-                         function getValue(selector) {
-                             var val = $(selector).val();
-                             return val === "" ? "0" : val;
-                         }
-
-                         // Add all form data with proper empty value handling
-                         formData.append('CourseID', $('#drpCourseCollege').val());
-                         formData.append('StreamID', $('#drpStreamCollege').val());
-                         formData.append('SemesterID', $('#drpSemesterCollege').val());
-                         formData.append('Regulation_Year', $('#txtRegulationCollege').val());
-                         formData.append('Regulation_Subject_Code', $('#txtRegulationSubjectCodeCollege').val());
-                         formData.append('Subject_Code', $('#txtSubjectCodeCollege').val());
-                         formData.append('Subject_Name', $('#txtSubjectNameCollege').val());
-                         formData.append('Subject_Type_ID', $('#drpSubjectTypeCollege').val());
-                                 // Get selected radio values
-                         var isElective = $("input[name='rdCoreElectiveCollege']:checked").val(); // "1" or "0"
-                         var isGradial = $("input[name='gradeNongradeCollege']:checked").val();   // "1" or "0"
-
-                         // Append to formData (convert to boolean if needed, or send as string/int)
-                         formData.append('IsElective', isElective === "0");  // Elective = true, Core = false
-                         formData.append('IsGradial', isGradial === "1");    // Gradial = true, Non-Gradial = false
-
-                         formData.append('TemplateID', $('#drpTemplateCollege').val());
-                         formData.append('Credit_Point', $('#txtCreditPointCollege').val());
-                         formData.append('NoOfModules', $('#noOfModulesCollege').val());
-                          formData.append('MODesc',MODesc|| ""); // Handle ModuleDesc requirement
-                           formData.append('NoOfCO', $('#noOfCOCollge').val());
-                         formData.append('CODesc',  CODesc || ""); // Handle CODesc requirement
-
-                         // Numeric fields with proper handling
-                         formData.append('Full_Marks', getValue('#txtMaxMarksCollege'));
-                         formData.append('Pass_Marks', getValue('#txMinMarksCollege'));
-                         formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_MarksCollege'));
-                         formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_MarksCollege'));
-                         formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_MarksCollege'));
-                         formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_MarksCollege'));
-                         formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_MarksCollege'));
-                         formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_MarksCollege'));
-                         formData.append('Total_marks', getValue('#txtTotalMarksCollege'));
-                         formData.append('Total_Credit_Earned', getValue('#txtCreditEarnedCollege'));
-                         formData.append('Credit_GPA', $('#txtCreditGPACollege').val() || "0");
-                         formData.append('IsActive', $('#chkActiveCollege').is(':checked'));
-
-
-                         $.ajax({
-                             url: 'https://localhost:7141/api/Subject/SaveSubject',
-                             type: 'POST',
-                             data: formData,
-                             contentType: false,
-                             processData: false,
-                              beforeSend: function (xhr) {
-                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                                    xhr.setRequestHeader('userID', $('#hdnUserID').val());
-
-
-                             },
-                             success: function (res) {
-                                 Swal.fire('Success', res.message, 'success');
-                                 $('#addSubjectModal').modal('hide');
-
-                                 var activeTab = $('#subjectSubTabs .nav-link.active').data('bsTarget');
-
-                                 if(activeTab=='#common-subjects') {
-                                     $('#btnCommonAdd').show();
-                                     $('#btnCollegeAdd').hide()
-                                     table.destroy();
-                                     // GetAllCommonSubjects();
-
-                                 }
-                                 else if(activeTab=='#individual-college') {
-                                      $('#btnCommonAdd').hide();
-                                      $('#btnCollegeAdd').show()
-                                       table1.destroy();
-                                     GetAllIndividualSubjects();
-
-                                 }
-                                 loadCourses();
-                                 // loadStream();
-                                 loadSubjectType();
-                                 // loadCoreElective();
-                                 loadTemplates();
-                                 $('#txtRegulationCollege').val('');
-                                 $('#txtRegulationSubjectCodeCollege').val('');
-                                 $('#txtSubjectCodeCollege').val('');
-                                 $('#txtSubjectNameCollege').val('');
-                                 $('#txtCreditPointCollege').val('');
-                                 $('#noOfModulesCollege').val('');
-                                 MODesc="";
-                                 $('#noOfCOCollge').val('');
-                                 $('#txtMaxMarksCollege').val('');
-                                 $('#txMinMarksCollege').val('');
-                                 $('#txtTheory_END_SEM_Max_MarksCollege').val('');
-                                 $('#txTheory_END_SEM_min_MarksCollege').val('');
-                                 $('#txtTheory_Internal_Max_MarksCollege').val('');
-                                 $('#txtPRACT_External_Max_MarksCollege').val('');
-                                 $('#txtPRACT_External_Min_MarksCollege').val('');
-                                 $('#txtPRACT_Internal_Max_MarksCollege').val('');
-                                 $('#txtTotalMarksCollege').val('');
-                                 $('#txtCreditEarnedCollege').val('');
-                                 $('#txtCreditGPACollege').val('');
-                                 $('#chkActiveCollege').checked = true; // Reset to checked state
-
-                             },
-                             error: function (xhr) {
-                                 var errorMsg = xhr.responseJSON?.title || 'Failed to save subject.';
-                                 if (xhr.responseJSON?.errors) {
-                                     errorMsg += '\n' + Object.values(xhr.responseJSON.errors).flat().join('\n');
-                                 }
-                                 Swal.fire('Error', errorMsg, 'error');
-                             }
-                         });
-                     }
+                     
 
 
                        function loadColleges(callback) {
@@ -2680,173 +2455,42 @@
 
                       $(document).on('change', '#drpCourse', function () {
                           debugger
-                            var courseid=$(this).val();
-                            var semid=null;
-                              GetSubjectsByCourseID(courseid,semid)
+                          if(suppressDropdownChange==false)
+                          {
+                                $("#drpStream").val(null).trigger("change");
+                                loadStream();
+                                var courseid=$(this).val();
+                                var semid=null;
+                                $("#SubjectsTable").show();
+                                  GetSubjectsByCourseID(courseid,semid)
 
+                          }
                         })
 
 
                       $(document).on('change', '#drpSemester', function () {
                           debugger
+                          if(suppressDropdownChange==false)
+                          {
                             var courseid=$('#drpCourse').val();
                             var semid=$(this).val()
 
                               GetSubjectsByCourseID(courseid,semid)
+                          }
 
                         })
 
-                            //  $(document).on('click', '.edit-subject', function () {
-                            //     var subjectId = $(this).data('id');
-                            //             $("#txtRegulation").val('');
-                            //              $("#txtRegulationSubjectCode").val('');
-                            //              $("#txtSubjectCode").val('');
-                            //              $('#txtSubjectName').val('');
-                            //              $('#drpSubjectType').val('');
-
-                            //              $('#drpTemplate').val('');
-                            //              $("#txtCreditPoin").val('');
-                            //              $("#noOfCO").val('');
-                            //              $("#noOfModules").val('');
-                            //              $("#txtMaxMarks").val('');
-                            //              $("#txMinMarks").val('');
-                            //              $("#txtTheory_END_SEM_Max_Marks").val('');
-                            //              $("#txTheory_END_SEM_min_Marks").val('');
-                            //             $("#txtTheory_Internal_Max_Marks").val('');
-                            //             $("#txtPRACT_External_Max_Marks").val('');
-                            //             $("#txtPRACT_External_Min_Marks").val('');
-                            //             $("#txtPRACT_Internal_Max_Marks").val('');
-                            //             $("#txtTotalMarks").val('');
-                            //             $("#txtCreditEarned").val('');
-                            //             $("#txtCreditGPA").val('');
-                            //             $('#drpCourse').val(null).trigger('change');
-                            //             $('#drpSemester').val(null).trigger('change');
-
-                            //     $.ajax({
-                            //         url: 'https://localhost:7141/api/Subject/GetCommonSubjectsByID',
-                            //         type: 'GET',
-                            //         beforeSend: function (xhr) {
-                            //                    xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                            //                 xhr.setRequestHeader('userID', $('#hdnUserID').val());
-
-                            //         },
-                            //         data: { id: subjectId },
-                            //         success: function (data) {
-                            //             if (!data || data.length === 0) {
-                            //                 Swal.fire("Error", "No data found for the selected subject.", "error");
-                            //                 return;
-                            //             }
-
-
-
-
-                            //             const subject = data[0];
-                            //              $("#txtRegulation").val(subject.regulation_Year);
-                            //              $("#txtRegulationSubjectCode").val(subject.regulation_Subject_Code);
-                            //              $("#txtSubjectCode").val(subject.subject_Code);
-                            //              $('#txtSubjectName').val(subject.subject_Name);
-                            //              $('#drpSubjectType').val(subject.subject_Type_ID);
-
-                            //              $('#drpTemplate').val(subject.templateID);
-                            //              $("#txtCreditPoin").val(subject.credit_Point);
-                            //              $("#noOfCO").val(subject.noOfCO);
-                            //              $("#noOfModules").val(subject.noOfModules);
-                            //              $("#txtMaxMarks").val(subject.full_Marks);
-                            //              $("#txMinMarks").val(subject.pass_Marks);
-                            //              $("#txtTheory_END_SEM_Max_Marks").val(subject.end_Sem_max);
-                            //              $("#txTheory_END_SEM_min_Marks").val(subject.end_sem_min);
-                            //             $("#txtTheory_Internal_Max_Marks").val(subject.theory_Internal_max);
-                            //             $("#txtPRACT_External_Max_Marks").val(subject.pract_External_max);
-                            //             $("#txtPRACT_External_Min_Marks").val(subject.pract_External_min);
-                            //             $("#txtPRACT_Internal_Max_Marks").val(subject.pract_Internal_max);
-                            //             $("#txtTotalMarks").val(subject.total_marks);
-                            //             $("#txtCreditEarned").val(subject.total_Credit_Earned);
-                            //             $("#txtCreditGPA").val(subject.credit_GPA);
-                            //             $("#chkActive").prop("checked", subject.isActive);
-                            //             debugger
-                            //               let courseIds = Array.isArray(subject.courseID)
-                            //                 ? subject.courseID
-                            //                 : subject.courseID.toString().split(',');
-                            //             $('#drpCourse').val(courseIds).trigger('change');
-
-                            //             let semsterids= Array.isArray(subject.semesterID)
-                            //             ? subject.semesterID
-                            //             : subject.semesterID.toString().split(',');
-
-                            //             $('#drpSemester').val(semsterids).trigger('change');;
-
-
-
-
-                            //             $('#hdnSubjectId').val(subject.subject_ID);
-
-                            //                    let coreElectiveVal;
-                            //                     if (subject.isElective=="True") {
-                            //                         // When elective is true, decide based on your custom criteria
-                            //                         coreElectiveVal = "0";
-                            //                     } else {
-                            //                         coreElectiveVal = "1";
-                            //                     }
-
-
-                            //                  let gradeNongradeVal;
-                            //                  if (subject.isGradial=="True") {
-
-                            //                         gradeNongradeVal = "1";
-                            //                     } else {
-                            //                         gradeNongradeVal = "0";
-                            //                     }
-
-                            //             // $('#ddlColleges').val(subject.collegeIDs);
-
-
-
-                            //             $("input[name='rdCoreElective'][value='" + coreElectiveVal + "']").prop("checked", true);
-                            //              $("input[name='gradeNongrade'][value='" + gradeNongradeVal + "']").prop("checked", true);
-
-                            //             $('#subjectModalTitle').text('Edit ' + subject.regulation_Subject_Code);
-                            //             $('#btnSaveSubject').text('Update');
-
-                            //             // CO and Module description
-                            //             SetCOModuleDescription(subjectId, 1, subject.noOfCO);
-                            //             SetCOModuleDescription(subjectId, 2, subject.noOfModules);
-
-                            //             // Check if question already generated
-                            //             $.ajax({
-                            //                 url: 'https://localhost:7141/api/Subject/IsQuestionGenerated',
-                            //                 type: 'GET',
-                            //                 data: { subjectId: subjectId },
-                            //                 beforeSend: function (xhr) {
-                            //                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                            //                 },
-                            //                 success: function (isGenerated) {
-                            //                     if (isGenerated === true || isGenerated === "true") {
-                            //                         $('#drpTemplateEdit').prop('disabled', true);
-                            //                     } else {
-                            //                         $('#drpTemplateEdit').prop('disabled', false);
-                            //                     }
-
-                            //                     // Finally show the modal
-                            //                     $('#EditSubjectModal').modal('show');
-                            //                 },
-                            //                 error: function () {
-                            //                     Swal.fire("Warning", "Could not determine question generation status. Template field will remain enabled.", "warning");
-                            //                     $('#drpTemplateEdit').prop('disabled', false);
-                            //                     $('#EditSubjectModal').modal('show');
-                            //                 }
-                            //             });
-                            //         },
-                            //         error: function () {
-                            //             Swal.fire("Error", "Unable to fetch data for editing.", "error");
-                            //         }
-                            //     });
-                            // });
+                            
 
           $(document).on('click', '.edit-subject', function () {
             var subjectId = $(this).data('id');
+            $("#hdnSubjectId").val(subjectId);
 
+            suppressDropdownChange=true;
+            Editmode=true;
+            debugger
             // Reset form fields
-            $("#txtRegulation, #txtRegulationSubjectCode, #txtSubjectCode, #txtSubjectName, #txtCreditPoin, #noOfCO, #noOfModules, #txtMaxMarks, #txMinMarks,#txtPassMarks #txtTheory_END_SEM_Max_Marks, #txTheory_END_SEM_min_Marks, #txtTheory_Internal_Max_Marks, #txtPRACT_External_Max_Marks, #txtPRACT_External_Min_Marks, #txtPRACT_Internal_Max_Marks, #txtTotalMarks, #txtCreditEarned, #txtCreditGPA").val('');
+            $("#txtRegulation, #txtRegulationSubjectCode, #txtSubjectCode, #txtSubjectName, #txtCreditPoint, #noOfCO, #noOfModules, #txtMaxMarks, #txMinMarks,#txtPassMarks #txtTheory_END_SEM_Max_Marks, #txTheory_END_SEM_min_Marks, #txtTheory_Internal_Max_Marks, #txtPRACT_External_Max_Marks, #txtPRACT_External_Min_Marks, #txtPRACT_Internal_Max_Marks, #txtTotalMarks, #txtCreditEarned, #txtCreditGPA").val('');
             $('#drpSubjectType, #drpTemplate').val('');
 
             // Single-select resets
@@ -2872,7 +2516,7 @@
                     }
 
                     const subject = data[0];
-
+                    console.log(subject);
                     // Basic fields
                     $("#txtRegulation").val(subject.regulation_Year);
                     $("#txtRegulationSubjectCode").val(subject.regulation_Subject_Code);
@@ -2880,7 +2524,7 @@
                     $('#txtSubjectName').val(subject.subject_Name);
                     $('#drpSubjectType').val(subject.subject_Type_ID);
                     $('#drpTemplate').val(subject.templateID);
-                    $("#txtCreditPoin").val(subject.credit_Point);
+                    $("#txtCreditPoint").val(subject.credit_Point);
                     $("#noOfCO").val(subject.noOfCO);
                     $("#noOfModules").val(subject.noOfModules);
                     $("#txtMaxMarks").val(subject.full_Marks);
@@ -2899,24 +2543,27 @@
                     $("#chkActive").prop("checked", !!subject.isActive);
                     $('#hdnSubjectId').val(subject.subject_ID);
 
+                  
                     // --- SELECT BINDINGS ---
                     debugger
-                    // ✅ Course (single)
+                    
                     if (subject.courseID !== undefined && subject.courseID !== null && subject.courseID !== '') {
                         setSingleSelect('#drpCourse', subject.courseID);
+                        $("#drpCourse").prop("disabled", true);
                     }
 
-                    // ✅ Semester (single)
+                   
                     if (subject.semesterID !== undefined && subject.semesterID !== null && subject.semesterID !== '') {
                         setSingleSelect('#drpSemester', subject.semesterID);
+                          $("#drpSemester").prop("disabled", true);
                     }
 
-                    // ✅ Stream (multi)
+                   
                     if (subject.streamIDs !== undefined && subject.streamIDs !== null && subject.streamIDs !== '') {
                         setMultiSelect('#drpStream', subject.streamIDs);
                     }
 
-                    // ✅ Colleges (multi)
+                    
                     if (subject.collegeIDs !== undefined && subject.collegeIDs !== null && subject.collegeIDs !== '') {
                         setMultiSelect('#ddlColleges', subject.collegeIDs);
                     }
@@ -2932,9 +2579,73 @@
                     $('#subjectModalTitle').text('Edit ' + subject.regulation_Subject_Code);
                     $('#btnSaveSubject').text('Update');
 
-                    // CO & Module descriptions
-                    SetCOModuleDescription(subjectId, 1, subject.noOfCO);
-                    SetCOModuleDescription(subjectId, 2, subject.noOfModules);
+                    // // CO & Module descriptions
+                    // SetCOModuleDescription(subjectId, 1, subject.noOfCO);
+                    // SetCOModuleDescription(subjectId, 2, subject.noOfModules);
+                    
+                    // ====== COs ======
+                        if (subject.cOs && subject.cOs.length > 0) {
+                            let coItems = [];
+                            let coHtml = "";
+                            var isCoDesc=true;
+                            subject.cOs.forEach(function (co) {
+                                coItems.push(co.cO_ID + "~" + (co.cO_Description || ""));
+                                coHtml += `
+                                    <div class="co-block mb-2" data-co="${co.co_ID}">
+                                        <span class="me-2">${co.cO_ID}</span>
+                                        <input type="text" class="form-control coDesc d-inline-block w-75"
+                                               value="${co.cO_Description || ''}" />
+                                    </div>`;
+                                    if(co.cO_Description=='')
+                                        isCoDesc=false;
+                            });
+                            
+                            $("#coContainer").html(coHtml);
+                            $("#hdnCOs").val(coItems.join("|"));
+                            $("#lblNoOfCOs").html("&nbsp;&nbsp; No of COs : <b>" + subject.cOs.length + "</b>");
+                            if(isCoDesc==false)
+                            {
+                                $("input[name='coDescOption'][value='no']").prop("checked", true);
+                            }
+                          
+                        } else {
+                            $("#coContainer").empty();
+                            $("#hdnCOs").val("");
+                            $("#lblNoOfCOs").html("&nbsp;&nbsp; No of COs : <b>0</b>");
+                        }
+
+
+
+                        // ====== Modules ======
+                        if (subject.modules && subject.modules.length > 0) {
+                            let moItems = [];
+                            let moHtml = "";
+                            var modDesc=true;
+                            subject.modules.forEach(function (mo) {
+                                moItems.push(mo.module_ID + "~" + (mo.module_Description || ""));
+                                moHtml += `
+                                    <div class="mo-block mb-2" data-mo="${mo.module_ID}">
+                                        <span class="me-2">${mo.module_ID}</span>
+                                        <input type="text" class="form-control moDesc d-inline-block w-75"
+                                               value="${mo.module_Description || ''}" />
+                                    </div>`;
+                                    if(mo.module_Description=='')
+                                        modDesc=false;
+                            });
+
+                            $("#moContainer").html(moHtml);
+                            $("#hdnModules").val(moItems.join("|"));
+                            $("#lblNoOfModules").html("&nbsp;&nbsp; No of Modules : <b>" + subject.modules.length + "</b>");
+                            if(modDesc==false)
+                                {
+                                    $("input[name='moDescOption'][value='no']").prop("checked", true);
+                                }
+                        } else {
+                            $("#moContainer").empty();
+                            $("#hdnModules").val("");
+                            $("#lblNoOfModules").html("&nbsp;&nbsp; No of Modules : <b>0</b>");
+                        }
+
 
                     // Question generation check
                     $.ajax({
@@ -2946,16 +2657,16 @@
                         },
                         success: function (isGenerated) {
                             if (isGenerated === true || isGenerated === "true") {
-                                $('#drpTemplateEdit').prop('disabled', true);
+                                $('#drpTemplate').prop('disabled', true);
                             } else {
-                                $('#drpTemplateEdit').prop('disabled', false);
+                                $('#drpTemplate').prop('disabled', false);
                             }
-                            $('#EditSubjectModal').modal('show');
+                         
                         },
                         error: function () {
                             Swal.fire("Warning", "Could not determine question generation status. Template field will remain enabled.", "warning");
-                            $('#drpTemplateEdit').prop('disabled', false);
-                            $('#EditSubjectModal').modal('show');
+                            $('#drpTemplateEdi').prop('disabled', false);
+                           
                         }
                     });
                 },
@@ -3002,6 +2713,7 @@
 
 
                    function SetCOModuleDescription(subjectid, comoduleid, count, response) {
+                       debugger
                          const COmoduleMap = {};
                          if (Array.isArray(response)) {
                              response.forEach(m => {
@@ -3141,7 +2853,7 @@
 
                       function UpdateCommonSubject() {
                          var formData = new FormData();
-
+                         debugger
 
                          function getValue(selector) {
                              var val = $(selector).val();
@@ -3151,38 +2863,41 @@
                          // Add all form data with proper empty value handling
 
 
-                            formData.append('Subject_ID',  $('#hdnSubjectId').val());
-                         formData.append('Subject_Name', $('#txtSubjectNameEdit').val());
-                         formData.append('Subject_Type_ID', $('#drpSubjectTypeEdit').val());
+                         formData.append('Subject_ID',  $('#hdnSubjectId').val());
+                         formData.append('Subject_Name', $('#txtSubjectName').val());
+                         formData.append('Subject_Type_ID', $('#drpSubjectType').val());
 
-                         var isElective = $("input[name='rdCoreElectiveEdit']:checked").val(); // "1" or "0"
-                         var isGradial = $("input[name='gradeNongradeEdit']:checked").val();   // "1" or "0"
+                         var isElective = $("input[name='rdCoreElective']:checked").val(); // "1" or "0"
+                         var isGradial = $("input[name='gradeNongrade']:checked").val();   // "1" or "0"
 
 
                          formData.append('IsElective', isElective === "0");  // Elective = true, Core = false
                          formData.append('IsGradial', isGradial === "1");    // Gradial = true, Non-Gradial = false
 
-                         formData.append('TemplateID', $('#drpTemplateEdit').val());
-                         formData.append('Credit_Point', $('#txtCreditPoinEditt').val());
-                         formData.append('NoOfModules', $('#noOfModulesEdit').val());
-                         formData.append('MODesc',MODesc|| "");
-                         formData.append('NoOfCO', $('#noOfCOEdit').val());
-                         formData.append('CODesc',  CODesc || "");
+                         formData.append('TemplateID', $('#drpTemplate').val());
+                         formData.append('Credit_Point', $('#txtCreditPoint').val());
+                         let modvalue =  parseInt($("#lblNoOfModules").text().match(/\d+/)[0], 10);
+                         formData.append('NoOfModules', modvalue);
+                          formData.append('MODesc', $('#hdnModules').val());
+                         let covalue = parseInt($("#lblNoOfCOs").text().match(/\d+/)[0], 10);
+                         formData.append('NoOfCO', covalue);
+                        formData.append('CODesc', $('#hdnCOs').val());
 
                          // Numeric fields with proper handling
-                         formData.append('Full_Marks', getValue('#txtMaxMarksEdit'));
-                         formData.append('Pass_Marks', getValue('#txMinMarksEdit'));
-                         formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_MarksEdit'));
-                         formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_MarksEdit'));
-                         formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_MarksEdit'));
-                         formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_MarksEdit'));
-                         formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_MarksEdit'));
-                         formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_MarksEdit'));
-                         formData.append('Total_marks', getValue('#txtTotalMarksEdit'));
-                         formData.append('Total_Credit_Earned', getValue('#txtCreditEarnedEdit'));
-                         formData.append('Credit_GPA', $('#txtCreditGPAColEdit').val() || "0");
-                         formData.append('IsActive', $('#chkActiveEdit').is(':checked'));
-
+                         formData.append('min_marks',getValue('#txtMinMarks'));
+                         formData.append('Full_Marks', getValue('#txtMaxMarks'));
+                         formData.append('Pass_Marks', getValue('#txtPassMarks'));
+                         formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_Marks'));
+                         formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_Marks'));
+                         formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_Marks'));
+                         formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_Marks'));
+                         formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_Marks'));
+                         formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_Marks'));
+                         formData.append('StreamIDs', $('#drpStream').val());
+                         formData.append('CollegeIDs', $('#ddlColleges').val());
+                         var isChecked = $("#chkActive").is(":checked");
+                         formData.append('IsActive', isChecked);
+                         
                          $.ajax({
                              url: 'https://localhost:7141/api/Subject/UpdateCommonSubject',
                              type: 'POST',
@@ -3197,16 +2912,14 @@
                              },
                              success: function (res) {
                                  Swal.fire('Success', res.message, 'success');
-                                 $('#EditSubjectModal').modal('hide');
-
-                                 var activeTab = $('#subjectSubTabs .nav-link.active').data('bsTarget');
+                                                              
                                  loadSubjectType();
                                  loadTemplates();
-                                 $('#txtRegulationEdit').val('');
-                                 $('#txtRegulationSubjectCodeEdit').val('');
-                                 $('#txtSubjectCodeEdit').val('');
-                                 $('#txtSubjectNameEdit').val('');
-                                 $('#drpSubjectTypeEdit').val('');
+                                 $('#txtRegulation').val('');
+                                 $('#txtRegulationSubjectCode').val('');
+                                 $('#txtSubjectCode').val('');
+                                 $('#txtSubjectName').val('');
+                                 $('#drpSubjectType').val('');
                                  $('#drpCoreElectiveEdit').val('');
                                  $('#drpTemplateEdit').val('');
                                  $('#txtCreditPoinEditt').val('');
@@ -3239,117 +2952,7 @@
                          });
                      }
 
-                        function UpdateSubjectCollege() {
-
-
-                         var formData = new FormData();
-
-
-                         function getValue(selector) {
-                             var val = $(selector).val();
-                             return val === "" ? "0" : val;
-                         }
-
-                         // Add all form data with proper empty value handling
-                         formData.append('Subject_ID', $('#hdnSubjectId').val());
-                         formData.append('CourseID', $('#drpCourseColEdit').val());
-                         formData.append('StreamID', $('#drpStreamColEdit').val());
-                         formData.append('SemesterID', $('#drpSemesterColEdit').val());
-                         formData.append('Subject_Name', $('#txtSubjectNameColEdit').val());
-                         formData.append('Subject_Type_ID', $('#drpSubjectTypeColEdit').val());
-                         formData.append('Core_Elective_ID', $('#drpCoreElectiveColEdit').val());
-                         formData.append('TemplateID', $('#drpTemplateColEdit').val());
-                         formData.append('Credit_Point', $('#txtCreditPoinColEditt').val());
-                         formData.append('NoOfModules', $('#noOfModulesColEdit').val());
-                         formData.append('MODesc',MODesc|| ""); // Handle ModuleDesc requirement
-                         formData.append('NoOfCO', $('#noOfCOColEdit').val());
-                         formData.append('CODesc',  CODesc || ""); // Handle CODesc requirement
-
-                         // Numeric fields with proper handling
-                         formData.append('Full_Marks', getValue('#txtMaxMarksColEdit'));
-                         formData.append('Pass_Marks', getValue('#txMinMarksColEdit'));
-                         formData.append('End_Sem_max', getValue('#txtTheory_END_SEM_Max_MarksColEdit'));
-                         formData.append('End_sem_min', getValue('#txTheory_END_SEM_min_MarksColEdit'));
-                         formData.append('Theory_Internal_max', getValue('#txtTheory_Internal_Max_MarksColEdit'));
-                         formData.append('Pract_External_max', getValue('#txtPRACT_External_Max_MarksColEdit'));
-                         formData.append('Pract_External_min', getValue('#txtPRACT_External_Min_MarksColEdit'));
-                         formData.append('Pract_Internal_max', getValue('#txtPRACT_Internal_Max_MarksColEdit'));
-                         formData.append('Total_marks', getValue('#txtTotalMarksColEdit'));
-                         formData.append('Total_Credit_Earned', getValue('#txtCreditEarnedColEdit'));
-                         formData.append('Credit_GPA', $('#txtCreditGPAColEdit').val() || "0");
-                         formData.append('IsActive', $('#chkActiveColEdit').is(':checked'));
-
-                         // // Add file if selected
-                         // var fileInput = $('#txtSyllabusFile')[0];
-                         // if (fileInput.files.length > 0) {
-                         //     formData.append('Syllabus', fileInput.files[0]);
-                         // }
-
-                         $.ajax({
-                             url: 'https://localhost:7141/api/Subject/UpdateSubject',
-                             type: 'POST',
-                             data: formData,
-                             contentType: false,
-                             processData: false,
-                             success: function (res) {
-                                 Swal.fire('Success', res.message, 'success');
-                                 $('#addSubjectModal').modal('hide');
-
-                                 var activeTab = $('#subjectSubTabs .nav-link.active').data('bsTarget');
-                                 if(activeTab=='#common-subjects') {
-                                     $('#btnCommonAdd').show();
-                                     $('#btnCollegeAdd').hide()
-                                     table.destroy();
-                                     // GetAllCommonSubjects();
-
-                                 }
-                                 else if(activeTab=='#individual-college') {
-                                     table1.destroy();
-                                     GetAllIndividualSubjects();
-                                      $('#btnCommonAdd').hide();
-                                      $('#btnCollegeAdd').show()
-                                 }
-                                 loadCourses();
-                                 loadStream();
-                                 loadSubjectType();
-                                 // loadCoreElective();
-                                 loadTemplates();
-                                 $('#txtRegulationColEdit').val('');
-                                 $('#txtRegulationSubjectCodeColEdit').val('');
-                                 $('#txtSubjectCodeColEdit').val('');
-                                 $('#txtSubjectNameColEdit').val('');
-                                 $('#drpSubjectTypeColEdit').val('');
-                                 $('#drpCoreElectiveColEdit').val('');
-                                 $('#drpTemplateColEdit').val('');
-                                 $('#txtCreditPoinColEditt').val('');
-                                 $('#noOfModulesColEdit').val('');
-                                 MODesc="";
-                                 $('#noOfCOColEdit').val('');
-                                 $('#txtMaxMarksColEdit').val('');
-                                 $('#txMinMarksEdit').val('');
-                                 $('#txtTheory_END_SEM_Max_MarksColEdit').val('');
-                                 $('#txTheory_END_SEM_min_MarksColEdit').val('');
-                                 $('#txtTheory_Internal_Max_MarksColEdit').val('');
-                                 $('#txtPRACT_External_Max_MarksColEdit').val('');
-                                 $('#txtPRACT_External_Min_MarksColEdit').val('');
-                                 $('#txtPRACT_Internal_Max_MarksColEdit').val('');
-                                 $('#txtTotalMarksColEdit').val('');
-                                 $('#txtCreditEarnedColEdit').val('');
-                                 $('#txtCreditGPAColEdit').val('');
-                                 $('#chkActiveColEdit').checked = true; // Reset to checked state
-                                 // $('#txtSyllabusFile').val('');
-                                   $('#EditSubjectModalCollege').modal('hide');
-
-                             },
-                             error: function (xhr) {
-                                 var errorMsg = xhr.responseJSON?.title || 'Failed to save subject.';
-                                 if (xhr.responseJSON?.errors) {
-                                     errorMsg += '\n' + Object.values(xhr.responseJSON.errors).flat().join('\n');
-                                 }
-                                 Swal.fire('Error', errorMsg, 'error');
-                             }
-                         });
-                     }
+                       
 
                      function setExistingStreamCollegeMapping(subjectId) {
                          $.ajax({
@@ -3760,146 +3363,146 @@
                 });
             }
 
-        $('#btnSearch').click(function () {
+        // $('#btnSearch').click(function () {
 
-            const selectedColumns = $('#ddlFilterColumns').val();
-            const searchTerm = $('#txtSearchTerm').val().trim();
-            const columns = selectedColumns || [];
+        //     const selectedColumns = $('#ddlFilterColumns').val();
+        //     const searchTerm = $('#txtSearchTerm').val().trim();
+        //     const columns = selectedColumns || [];
 
-            if (columns.length === 0 && searchTerm === '') {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Missing Fields',
-                    html: 'Please select at least one column OR enter a search term.'
-                });
-                return false;
-            }
+        //     if (columns.length === 0 && searchTerm === '') {
+        //         Swal.fire({
+        //             icon: 'error',
+        //             title: 'Missing Fields',
+        //             html: 'Please select at least one column OR enter a search term.'
+        //         });
+        //         return false;
+        //     }
 
-            const dropdownMap = {
-                "Course": "#drpCourse",
-                "Stream": "#drpStream",
-                "Semester": "#drpSemester",
-                "BatchYear": "#drpYear",
-                "Set": "#drpSet",
-                "College": "#drpCollege"
-            };
+        //     const dropdownMap = {
+        //         "Course": "#drpCourse",
+        //         "Stream": "#drpStream",
+        //         "Semester": "#drpSemester",
+        //         "BatchYear": "#drpYear",
+        //         "Set": "#drpSet",
+        //         "College": "#drpCollege"
+        //     };
 
-            let missingFields = [];
-            columns.forEach(col => {
-                const dropdownSelector = dropdownMap[col];
-                if (dropdownSelector && !$(dropdownSelector).val()) {
-                    missingFields.push(col);
-                }
-            });
+        //     let missingFields = [];
+        //     columns.forEach(col => {
+        //         const dropdownSelector = dropdownMap[col];
+        //         if (dropdownSelector && !$(dropdownSelector).val()) {
+        //             missingFields.push(col);
+        //         }
+        //     });
 
-            if (missingFields.length > 0) {
-                const message = '<ul style="text-align: left;">' +
-                    missingFields.map(f => `<li>${f} data not found</li>`).join('') +
-                    '</ul>';
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Missing Data',
-                    html: message
-                });
-                return false;
-            }
+        //     if (missingFields.length > 0) {
+        //         const message = '<ul style="text-align: left;">' +
+        //             missingFields.map(f => `<li>${f} data not found</li>`).join('') +
+        //             '</ul>';
+        //         Swal.fire({
+        //             icon: 'error',
+        //             title: 'Missing Data',
+        //             html: message
+        //         });
+        //         return false;
+        //     }
 
-            const request = {
-                courseId: columns.includes("Course") ? parseInt($('#drpCourse').val()) : null,
-                streamId: columns.includes("Stream") ? parseInt($('#drpStream').val()) : null,
-                semesterId: columns.includes("Semester") ? parseInt($('#drpSemester').val()) : null,
-                batchYear: columns.includes("BatchYear") ? parseInt($('#drpYear').val()) : null,
-                setOfSubject: columns.includes("Set") ? parseInt($('#drpSet').val()) : null,
-                collegeIds: columns.includes("College") ? $('#drpCollege').val() : null,
-                containWords: searchTerm,
-                currentCollegeId: $('#hdnCollegeID').val()
-            };
+        //     const request = {
+        //         courseId: columns.includes("Course") ? parseInt($('#drpCourse').val()) : null,
+        //         streamId: columns.includes("Stream") ? parseInt($('#drpStream').val()) : null,
+        //         semesterId: columns.includes("Semester") ? parseInt($('#drpSemester').val()) : null,
+        //         batchYear: columns.includes("BatchYear") ? parseInt($('#drpYear').val()) : null,
+        //         setOfSubject: columns.includes("Set") ? parseInt($('#drpSet').val()) : null,
+        //         collegeIds: columns.includes("College") ? $('#drpCollege').val() : null,
+        //         containWords: searchTerm,
+        //         currentCollegeId: $('#hdnCollegeID').val()
+        //     };
 
 
-              table = $('#SubjectsTable').DataTable({
-                    destroy: true, // so it can be reloaded
-                    responsive: true,
-                    "dom": '<"top-wrapper"lf>rt<"bottom"ip>',
-                    "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
-                    "language": {
-                        "lengthMenu": "Show _MENU_ entries",
-                        "search": "Search:"
-                    },
-                    ajax: {
-                         url: 'https://localhost:7141/api/Subject/FilterSubjects',
-                         type: 'POST',
-                         beforeSend: function (xhr) {
-                                    xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
-                            },
-                        contentType: 'application/json',
-                         data: function (d) {
-                         return JSON.stringify(request);
-                        },
-                         dataType: 'json',
-                       beforeSend: function (xhr) {
-                        const collegeId = $('#hdnCollegeID').val();
-                        const userId = $('#hdnUserID').val(); // if needed
-                        xhr.setRequestHeader("collegeID", collegeId);
-                        xhr.setRequestHeader("userID", userId);
-                    },
-                        dataSrc: 'data'
-                    },
+        //       table = $('#SubjectsTable').DataTable({
+        //             destroy: true, // so it can be reloaded
+        //             responsive: true,
+        //             "dom": '<"top-wrapper"lf>rt<"bottom"ip>',
+        //             "lengthMenu": [[10, 25, 50, -1], [10, 25, 50, "All"]],
+        //             "language": {
+        //                 "lengthMenu": "Show _MENU_ entries",
+        //                 "search": "Search:"
+        //             },
+        //             ajax: {
+        //                  url: 'https://localhost:7141/api/Subject/FilterSubjects',
+        //                  type: 'POST',
+        //                  beforeSend: function (xhr) {
+        //                             xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
+        //                     },
+        //                 contentType: 'application/json',
+        //                  data: function (d) {
+        //                  return JSON.stringify(request);
+        //                 },
+        //                  dataType: 'json',
+        //                beforeSend: function (xhr) {
+        //                 const collegeId = $('#hdnCollegeID').val();
+        //                 const userId = $('#hdnUserID').val(); // if needed
+        //                 xhr.setRequestHeader("collegeID", collegeId);
+        //                 xhr.setRequestHeader("userID", userId);
+        //             },
+        //                 dataSrc: 'data'
+        //             },
 
-                    columns: [
-                        {
-                         data: null,
-                            render: function (data, type, row) {
-                              const isChecked = row.isMapped == 1 ? 'checked' : '';
-                                return '<input type="checkbox" class="subject-checkbox" value="' + row.subject_ID + '" ' + isChecked + '>';
-                            }
-                        },
-                         { data: 'regulation_Subject_Code' },
-                         { data: 'subject_Code' },
-                        { data: 'subject_Name' },
-                        { data: 'regulation_Year' },
-                        { data: 'isElective' },
-                        { data: 'subject_Type' },
-                        { data: 'full_Marks' },
-                        { data: 'credit_Point' },
-                        { data: 'college_shortNames' },
-                        {
-                            data: 'moduleDesc',
-                            render: function (data) {
-                                if (data && data.trim() !== '') {
-                                    return '<span class="view" title="View Module Description">' +
-                                        '<i class="bi bi-journal-text text-success" onclick="viewModuleDescription(\'' + encodeURIComponent(data) + '\')"></i>' +
-                                        '</span>';
-                                }
-                                return '';
-                            }
-                        },
-                        {
-                            data: 'subject_ID',
-                            render: function (data) {
-                                return '<button class="btn btn-sm btn-primary edit-subject" data-id="' + data + '">Edit</button>';
-                            }
-                        }
-                       ],
-                    columnDefs: [
-                        { targets: [0, 10, 11], orderable: false }
-                    ],
-                   rowCallback: function (row, data) {
+        //             columns: [
+        //                 {
+        //                  data: null,
+        //                     render: function (data, type, row) {
+        //                       const isChecked = row.isMapped == 1 ? 'checked' : '';
+        //                         return '<input type="checkbox" class="subject-checkbox" value="' + row.subject_ID + '" ' + isChecked + '>';
+        //                     }
+        //                 },
+        //                  { data: 'regulation_Subject_Code' },
+        //                  { data: 'subject_Code' },
+        //                 { data: 'subject_Name' },
+        //                 { data: 'regulation_Year' },
+        //                 { data: 'isElective' },
+        //                 { data: 'subject_Type' },
+        //                 { data: 'full_Marks' },
+        //                 { data: 'credit_Point' },
+        //                 { data: 'college_shortNames' },
+        //                 {
+        //                     data: 'moduleDesc',
+        //                     render: function (data) {
+        //                         if (data && data.trim() !== '') {
+        //                             return '<span class="view" title="View Module Description">' +
+        //                                 '<i class="bi bi-journal-text text-success" onclick="viewModuleDescription(\'' + encodeURIComponent(data) + '\')"></i>' +
+        //                                 '</span>';
+        //                         }
+        //                         return '';
+        //                     }
+        //                 },
+        //                 {
+        //                     data: 'subject_ID',
+        //                     render: function (data) {
+        //                         return '<button class="btn btn-sm btn-primary edit-subject" data-id="' + data + '">Edit</button>';
+        //                     }
+        //                 }
+        //                ],
+        //             columnDefs: [
+        //                 { targets: [0, 10, 11], orderable: false }
+        //             ],
+        //            rowCallback: function (row, data) {
 
-                    const checkbox = $('input.subject-checkbox', row);
-                    if (data.isMapped === 1) {
-                        checkbox.prop('checked', true);
-                    }
-                    setTimeout(updateSelectedCount, 0);
-                  }
+        //             const checkbox = $('input.subject-checkbox', row);
+        //             if (data.isMapped === 1) {
+        //                 checkbox.prop('checked', true);
+        //             }
+        //             setTimeout(updateSelectedCount, 0);
+        //           }
 
-            });
+        //     });
 
-            $('#SubjectsTable').show();
-             $('#advanceSearchModal').modal('hide');
-          // Show Save button
-               $("#btnSaveSubjectRelation").show();
+        //     $('#SubjectsTable').show();
+        //      $('#advanceSearchModal').modal('hide');
+        //   // Show Save button
+        //        $("#btnSaveSubjectRelation").show();
 
-         });
+        //  });
 
 
         $('.close').click(function () {

@@ -21,6 +21,7 @@ namespace PCMS.Core.Models
         public int NoOfCO { get; set; }
         public string? CODesc { get; set; }
         public string? MODesc { get; set; }
+        public string min_marks { get; set; }
         public decimal? Full_Marks { get; set; }
         public decimal? Pass_Marks { get; set; }
         public decimal? End_Sem_max { get; set; }
@@ -30,9 +31,7 @@ namespace PCMS.Core.Models
         public decimal? Pract_External_min { get; set; }
         public decimal? Pract_Internal_max { get; set; }
 
-        public decimal? Total_marks { get; set; }
-        public decimal? Total_Credit_Earned { get; set; }
-        public int? Credit_GPA { get; set; }
+      
          public string? ModuelDesc { get; set; }
          //public string CollegeIDs { get; set; }
         public bool IsActive { get; set; }
@@ -40,5 +39,7 @@ namespace PCMS.Core.Models
         public int updatedBy { get; set; }
         public bool IsElective { get; set; }
         public bool IsGradial { get; set; }
+        public string CollegeIDs { get; set; }
+        public string StreamIDs { get; set; }
     }
 }
