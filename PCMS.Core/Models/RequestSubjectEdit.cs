@@ -21,7 +21,7 @@ namespace PCMS.Core.Models
         public int NoOfCO { get; set; }
         public string? CODesc { get; set; }
         public string? MODesc { get; set; }
-        public string min_marks { get; set; }
+        public decimal min_marks { get; set; }
         public decimal? Full_Marks { get; set; }
         public decimal? Pass_Marks { get; set; }
         public decimal? End_Sem_max { get; set; }

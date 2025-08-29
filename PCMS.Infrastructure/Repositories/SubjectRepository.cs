@@ -673,12 +673,13 @@ namespace PCMS.Infrastructure.Repositories
                     cmd.Parameters.AddWithValue("@p_is_gradial", dto.IsGradial);
                     cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
                     cmd.Parameters.AddWithValue("@p_credit_point", dto.Credit_Point);
+                           
                     cmd.Parameters.AddWithValue("@p_noOfModules", dto.NoOfModules);
                     cmd.Parameters.AddWithValue("@p_ModuleDesc", dto.MODesc);
                     cmd.Parameters.AddWithValue("@p_noOfCO", dto.NoOfCO);
 
                     cmd.Parameters.AddWithValue("@p_codesc", string.IsNullOrEmpty(dto.CODesc) ? "" : dto.CODesc);
-                    cmd.Parameters.AddWithValue("@p_min_marks", dto.min_marks ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@p_min_marks", dto.min_marks == default(decimal) ? (object)DBNull.Value : dto.min_marks);
                     cmd.Parameters.AddWithValue("@p_full_marks", dto.Full_Marks ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@p_Pass_marks", dto.Pass_Marks ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@p_End_Sem_max", dto.End_Sem_max ?? (object)DBNull.Value);
@@ -689,7 +690,6 @@ namespace PCMS.Infrastructure.Repositories
                     cmd.Parameters.AddWithValue("@p_pr_extrenal_min", dto.Pract_External_min ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@p_Stream_IDs", dto.StreamIDs);
                     cmd.Parameters.AddWithValue("@p_College_IDs", dto.CollegeIDs);
-                   
                     cmd.Parameters.AddWithValue("@p_user_id", dto.updatedBy);
                     cmd.Parameters.AddWithValue("@p_IsActive", dto.IsActive);
 
@@ -1126,7 +1126,9 @@ namespace PCMS.Infrastructure.Repositories
                                 Syllabus = reader["SyllabusFile"].ToString(),
                                 CollegeIDs = reader["collegeIDs"].ToString(),
                                 college_shortNames = reader["College_ShortNames"].ToString().Trim(),
-                                MODesc = reader["ModuleDesc"].ToString()
+                                MODesc = reader["ModuleDesc"].ToString(),
+                                Status= reader["Status"].ToString(),
+
                             });
                         }
                     }

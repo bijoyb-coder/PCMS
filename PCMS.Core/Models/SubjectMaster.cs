@@ -72,6 +72,7 @@ namespace PCMS.Core.Models
         public bool isMapped { get; set; }
         public List<SubjectCO> COs { get; set; } = new List<SubjectCO>();
         public List<SubjectModule> Modules { get; set; } = new List<SubjectModule>();
+        public string  Status { get; set; }
 
     }
 
