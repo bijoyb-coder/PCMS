@@ -54,7 +54,7 @@ namespace PCMS.API.Controllers
         public IActionResult GetCourses()
         {
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            var result = _repository.GetAllCourses(collegeID);
+            var result = _repository.GetAllCourses("1");
             if (result == null || result.Count == 0)
             {
                 return NotFound("No course found.");

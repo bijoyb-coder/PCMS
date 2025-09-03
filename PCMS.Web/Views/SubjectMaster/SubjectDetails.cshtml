@@ -722,7 +722,7 @@
 </div>
 
 
-<input type="hidden" id="hdnCollegeID" value="@ViewContext.HttpContext.Session.GetString("collegID")" />
+<input type="hidden" id="hdnCollegeID" value="@ViewContext.HttpContext.Session.GetString("CollegeID")" />
 <input type="hidden" id="hdnUserID" value="@ViewContext.HttpContext.Session.GetString("UserID")" />
 <input type="hidden" id="hdnSubjectId" />
 
@@ -1397,14 +1397,15 @@
                         $('#txtPassMarks').on('blur', validatePassMarks);
 
 
-
+                         // Local:  url: "https:\//localhost:7141/api/Subject/CheckDuplicateCode",  
 
                         $("#txtRegulationSubjectCode").on("blur", function () {
                             let subjectCode = $(this).val().trim();
 
                             if (subjectCode !== "") {
                                 $.ajax({
-                                    url: "https://localhost:7141/api/Subject/CheckDuplicateCode",  //
+
+                                     url: "https://jisexam.org/SubjectAPI/api/subject/CheckDuplicateCode",  //
                                     type: "GET",
 
                                     data: { subjectCode: subjectCode },
@@ -1545,7 +1546,7 @@
                      }
 
 
-
+                       //Local const fullUrl = `https:\//localhost:7141/api/Subject/GetSyllabusPdf?fileName=${encodeURIComponent(fname)}`;
                          function viewSyllabus(fileName) {
 
                           var lastSlashIndex = fileName.lastIndexOf('/');
@@ -1553,7 +1554,7 @@
 
                              const baseUrl = window.location.origin;
                                // Static, fully qualified API endpoint
-                         const fullUrl = `https://localhost:7141/api/Subject/GetSyllabusPdf?fileName=${encodeURIComponent(fname)}`;
+                          const fullUrl = `https://jisexam.org/SubjectAPI/api/subject/GetSyllabusPdf?fileName=${encodeURIComponent(fname)}`;
 
 
                          const iframe = document.getElementById('syllabusFrame');
@@ -1961,12 +1962,12 @@
                      }
 
 
-
+                      //Local url: 'https:\//localhost:7141/api/Subject/GetAllCourses',
 
                      function loadCourses()
                      {
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllCourses',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllCourses',
                              type: 'GET',
                              beforeSend: function (xhr) {
                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -1986,10 +1987,13 @@
                              }
                          });
                      }
-                             function loadStream() {
+
+                      //local url: 'https:\//localhost:7141/api/Subject/GetAllStreams',
+
+                        function loadStream() {
                             var cid = $("#drpCourse").val();
                             $.ajax({
-                                url: 'https://localhost:7141/api/Subject/GetAllStreams',
+                                 url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllStreams',
                                 type: 'GET',
                                 data: { courseid: cid },
                                 beforeSend: function (xhr) {
@@ -2019,11 +2023,11 @@
                             });
                         }
 
-
+                         //local url: 'https:\//localhost:7141/api/Subject/GetAllSemester',
                      function loadSemester()
                      {
                           $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllSemester',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllSemester',
                              type: 'GET',
                               beforeSend: function (xhr) {
                                       xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2048,10 +2052,12 @@
                          });
                      }
 
+                      //local url: 'https:\//localhost:7141/api/Subject/GetAllSubjectType',
+                    
                      function loadSubjectType()
                      {
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllSubjectType',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllSubjectType',
                              type: 'GET',
                              beforeSend: function (xhr) {
                                      xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2088,10 +2094,12 @@
                          });
                      }
 
+                      //local url: 'https:\//localhost:7141/api/Subject/GetAllCoreElectives',
+
                      function loadCoreElective()
                      {
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllCoreElectives',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllCoreElectives',
                              type: 'GET',
                              success: function (data) {
                                  $('#drpCoreElective').empty().append('<option value="" selected disabled hidden>Select Paper type</option>');
@@ -2122,10 +2130,11 @@
                          });
                      }
 
+                      //local url: 'https:\//localhost:7141/api/Subject/GetAllTemplates',
                      function loadTemplates()
                      {
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetAllTemplates',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllTemplates',
                              type: 'GET',
                               beforeSend: function (xhr) {
                                        xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2192,7 +2201,7 @@
 
 
 
-
+         //local url: 'https:\//localhost:7141/api/Subject/SaveSubject',
 
           function submitSubject() {
             var formData = new FormData();
@@ -2247,7 +2256,7 @@
             formData.append('IsActive', $('#chkActive').is(':checked'));
 
             $.ajax({
-                url: 'https://localhost:7141/api/Subject/SaveSubject',
+                 url: 'https://www.jisexam.org/SubjApi/api/subject/SaveSubject',
                 type: 'POST',
                 beforeSend: function (xhr) {
                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2285,7 +2294,7 @@
             });
         }
 
-
+                         //local  url: 'https:\//localhost:7141/api/Subject/SaveCommonSubject',
                      function submitCommonSubject() {
                          debugger
                          var colleges = $('#hdnStreamAllocation').val();
@@ -2344,7 +2353,7 @@
                          // }
 
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/SaveCommonSubject',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/SaveCommonSubject',
                              type: 'POST',
                              data: formData,
                              contentType: false,
@@ -2396,10 +2405,10 @@
 
 
 
-
+                      //local https:\//localhost:7141/api/Subject/GetColleges
                        function loadColleges(callback) {
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetColleges',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetColleges',
                              beforeSend: function (xhr) {
                                      xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
                                     xhr.setRequestHeader('userID', $('#hdnUserID').val());
@@ -2449,11 +2458,11 @@
 
 
 
-
+                      //local url: 'https:\//localhost:7141/api/Subject/GetCollegesBySubjectId',
                         function setCollegesForSubject(subjectId) {
 
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetCollegesBySubjectId',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetCollegesBySubjectId',
                              type: 'GET',
                              data: { subject_id: subjectId },
                              success: function (collegeIds) {
@@ -2502,6 +2511,7 @@
                         })
 
 
+              //local  url: 'https:\//localhost:7141/api/Subject/GetCommonSubjectsByID',
 
           $(document).on('click', '.edit-subject', function () {
             var subjectId = $(this).data('id');
@@ -2523,7 +2533,7 @@
             $('#ddlColleges').val([]).trigger('change');
 
             $.ajax({
-                url: 'https://localhost:7141/api/Subject/GetCommonSubjectsByID',
+                 url: 'https://www.jisexam.org/SubjApi/api/subject/GetCommonSubjectsByID',
                 type: 'GET',
                 beforeSend: function (xhr) {
                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2667,10 +2677,10 @@
                             $("#lblNoOfModules").html("&nbsp;&nbsp; No of Modules : <b>0</b>");
                         }
 
-
+                         //local url: 'https:\//localhost:7141/api/Subject/IsQuestionGenerated',
                     // Question generation check
                     $.ajax({
-                        url: 'https://localhost:7141/api/Subject/IsQuestionGenerated',
+                         url: 'https://www.jisexam.org/SubjApi/api/subject/IsQuestionGenerated',
                         type: 'GET',
                         data: { subjectId: subjectId },
                         beforeSend: function (xhr) {
@@ -2800,8 +2810,9 @@
                                  return;
                              }
 
+                              //local url: 'https:\//localhost:7141/api/Subject/GetCOModuleDesc',
                              $.ajax({
-                                 url: 'https://localhost:7141/api/Subject/GetCOModuleDesc',
+                                  url: 'https://www.jisexam.org/SubjApi/api/subject/GetCOModuleDesc',
                                  type: 'GET',
                                    beforeSend: function (xhr) {
                                      xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2840,8 +2851,9 @@
                                  return;
                              }
 
+                              //local  url: 'https:\//localhost:7141/api/Subject/GetCOModuleDesc',
                              $.ajax({
-                                 url: 'https://localhost:7141/api/Subject/GetCOModuleDesc',
+                                  url: 'https://www.jisexam.org/SubjApi/api/subject/GetCOModuleDesc',
                                  type: 'GET',
                                   beforeSend: function (xhr) {
                                       xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -2919,8 +2931,9 @@
                          var isChecked = $("#chkActive").is(":checked");
                          formData.append('IsActive', isChecked);
 
+                          //local  url: 'https:\//localhost:7141/api/Subject/UpdateCommonSubject',
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/UpdateCommonSubject',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/UpdateCommonSubject',
                              type: 'POST',
                              data: formData,
                              contentType: false,
@@ -2995,10 +3008,10 @@
                      }
 
 
-
+                      //local url: `https:\//localhost:7141/api/Subject/GetStreamCollegeMappings?subjectId=${subjectId}`,
                      function setExistingStreamCollegeMapping(subjectId) {
                          $.ajax({
-                             url: `https://localhost:7141/api/Subject/GetStreamCollegeMappings?subjectId=${subjectId}`,
+                              url: `https://www.jisexam.org/SubjApi/api/subject/GetStreamCollegeMappings?subjectId=${subjectId}`,
                              type: 'GET',
                              success: function (mappings) {
                                  mappings.forEach(mapping => {
@@ -3032,6 +3045,7 @@
 
                      }
 
+                      //local url: `https:\//localhost:7141/api/Subject/SetColleges?courseid=${courseid}&streamid=${streamid}&batchyear=${year}&sem_id=${sem}`,
              function setCollegesForCourseStream(callback) {
 
                 var courseid = $('#drpCourse').val();
@@ -3040,7 +3054,7 @@
                 var sem= $('#drpSemester').val();
 
                 $.ajax({
-                     url: `https://localhost:7141/api/Subject/SetColleges?courseid=${courseid}&streamid=${streamid}&batchyear=${year}&sem_id=${sem}`,
+                      url: `https://www.jisexam.org/SubjApi/api/subject/SetColleges?courseid=${courseid}&streamid=${streamid}&batchyear=${year}&sem_id=${sem}`,
                     type: 'GET',
                     beforeSend: function (xhr) {
                         xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -3116,7 +3130,7 @@
                             existingTable.clear().destroy();
                         }
                     }
-
+                     //local  url: 'https:\//localhost:7141/api/Subject/GetSubjects',
                 table = $('#SubjectsTable').DataTable({
                     destroy: true, // so it can be reloaded
                     responsive: true,
@@ -3127,7 +3141,7 @@
                         "search": "Search:"
                     },
                     ajax: {
-                        url: 'https://localhost:7141/api/Subject/GetSubjects',
+                         url: 'https://www.jisexam.org/SubjApi/api/subject/GetSubjects',
                         type: 'POST',
                         contentType: 'application/json',
                         data: function (d) {
@@ -3257,9 +3271,9 @@
                     setNo: $('#drpSet').val(),
                     batchYear: $('#drpYear').val()
                 };
-
+                 //local  url: 'https:\//localhost:7141/api/Subject/SaveSelectedSubjectsRelation'
                 $.ajax({
-                    url: 'https://localhost:7141/api/Subject/SaveSelectedSubjectsRelation',
+                     url: 'https://www.jisexam.org/SubjApi/api/subject/SaveSelectedSubjectsRelation',
                     type: 'POST',
                     headers: {
                         'collegeID': $('#hdnCollegeID').val()
@@ -3286,13 +3300,13 @@
             });
 
 
-
+             //local url: 'https:\//localhost:7141/api/Subject/GetSetofSubjects',
 
               function loadSetofSubject()
                      {
 
                          $.ajax({
-                             url: 'https://localhost:7141/api/Subject/GetSetofSubjects',
+                              url: 'https://www.jisexam.org/SubjApi/api/subject/GetSetofSubjects',
                              type: 'GET',
                              beforeSend: function (xhr) {
                                     xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -3353,10 +3367,11 @@
            $('#advanceSearchModal').modal('hide');
          });
 
+          //local url: 'https:\//localhost:7141/api/Subject/GetAllBatchYear',
          function loadBatchYear()
          {
              $.ajax({
-                  url: 'https://localhost:7141/api/Subject/GetAllBatchYear',
+                   url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllBatchYear',
                  type: 'GET',
                  beforeSend: function (xhr) {
                          xhr.setRequestHeader('collegeID', $('#hdnCollegeID').val());
@@ -3386,7 +3401,7 @@
 
 
 
-
+         //local  const apiUrl = `https:\//localhost:7141/api/Subject/DownloadSubjectData?${query}`;
           $("#btnDownload").click(function () {
             const params = {
                 courseId: getNullableVal("ddlCourse"),
@@ -3397,7 +3412,7 @@
             };
 
             const query = $.param(params);  // build query string
-            const apiUrl = `https://localhost:7141/api/Subject/DownloadSubjectData?${query}`;
+             const apiUrl = `https://www.jisexam.org/SubjApi/api/subject/DownloadSubjectData?${query}`;
 
             // Append collegeID to headers via query string since window.location doesn't support headers
             const collegeID = $('#hdnCollegeID').val();
@@ -3408,7 +3423,7 @@
         });
 
 
-
+         //local url: 'https:\//localhost:7141/api/Subject/GetAllSubjects',
          function GetAllSubjects() {
              if($('#hdnCollegeID').val()=="1" || $('#hdnCollegeID').val()=="2" || $('#hdnCollegeID').val()=="5" || $('#hdnCollegeID').val()=="401" )
                 var collegeIds = "1,2,5,401";
@@ -3437,7 +3452,7 @@
                         "search": "Search:"
                     },
                     ajax: {
-                        url: 'https://localhost:7141/api/Subject/GetAllSubjects',
+                         url: 'https://www.jisexam.org/SubjApi/api/subject/GetAllSubjects',
                         type: 'POST',
                         contentType: 'application/json',
                         data: function (d) {
@@ -3503,6 +3518,8 @@
 
          }
 
+
+           //local url: 'https:\//localhost:7141/api/Subject/GetSubjectsByCourseSemester',
           function GetSubjectsByCourseID() {
 
               debugger
@@ -3525,7 +3542,7 @@
                         "search": "Search:"
                     },
                     ajax: {
-                            url: 'https://localhost:7141/api/Subject/GetSubjectsByCourseSemester',
+                             url: 'https://www.jisexam.org/SubjApi/api/subject/GetSubjectsByCourseSemester',
                             type: 'GET',
                             data: function () {
                                 return {
