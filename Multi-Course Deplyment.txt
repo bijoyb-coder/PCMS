@@ -1,0 +1,16 @@
+Subject Master Course Changes Deployment
+=======================================
+table :Subject_Course_Mapping - new table
+Check in subject master if any course id is null with this SQL :
+select Subject_ID,Regulation_Subject_Code,Subject_Name,  Course_ID from Subject_Master where IsActive=1 and Course_ID is null
+
+INSERT DATA THROUGH THIS QUERY:
+INSERT INTO Subject_Course_Mapping(Course_ID,Subject_ID)
+SELECT Course_ID,Subject_ID FROM Subject_Master WHERE IsActive=1 and Course_ID is not null
+
+SP:
+Proc_Get_Paper_codesByCourseStream
+Proc_Get_AllStreams_New
+proc_Save_Subject
+Proc_Get_AllStreams_New,
+Proc_Get_Common_Paper_code_By_ID

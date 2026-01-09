@@ -1,56 +1,17 @@
-using PCMS.Core.Models;
+﻿using PCMS.Core.Models;
 using PCMS.Infrastructure.Repositories;
 
 var MyAllowSpecificOrigins = "_myAllowSpecificOrigins";
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+// ------------ App Settings ------------
 builder.Services.Configure<AppSettings>(builder.Configuration.GetSection("AppSettings"));
 builder.Services.Configure<FileUploadSettings>(builder.Configuration.GetSection("FileUploadSettings"));
 
-
-
-builder.Services.AddDistributedMemoryCache();          // Required for session storage
-builder.Services.AddDataProtection();                  // Required for session encryption
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30);    // Customize as needed
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
-
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddSession();
-//builder.Services.AddCors(options =>
-//{
-//    options.AddPolicy(name: MyAllowSpecificOrigins,
-//                      policy =>
-//                      {
-//                          policy.WithOrigins("https:\//localhost:7110")
-//                                .AllowAnyHeader()
-//                                .AllowAnyMethod();
-//                      });
-//});
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy(MyAllowSpecificOrigins,
-        policy =>
-        {
-            policy.WithOrigins("https://www.jisexam.org", "https://jisexam.org")
-                  .AllowAnyHeader()
-                  .AllowAnyMethod()
-                  .AllowCredentials();
-        });
-});
-
-
-
-builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
-builder.Services.AddScoped<IConnectionResolver, ConnectionResolver>();
-
+// ------------ Session ------------
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddDataProtection();
 builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30);
@@ -58,14 +19,37 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+// ------------ Http Context ------------
+builder.Services.AddHttpContextAccessor();
 
+// ------------ CORS ------------
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(MyAllowSpecificOrigins, policy =>
+    {
+        policy.WithOrigins(
+                "https://www.jisexam.org",
+                "https://jisexam.org",
+                "https://localhost:7110" // for local testing
+            )
+            .WithHeaders("CollegeID", "UserID", "Content-Type", "Authorization") // allow your custom headers
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
 
+// ------------ Dependencies ------------
+builder.Services.AddScoped<ISubjectRepository, SubjectRepository>();
+builder.Services.AddScoped<IConnectionResolver, ConnectionResolver>();
+
+// ------------ Controllers & Swagger ------------
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// ------------ Pipeline ------------
 
 if (app.Environment.IsDevelopment())
 {
@@ -75,10 +59,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseRouting();
+
+// CORS must be here (between UseRouting & UseAuthorization)
 app.UseCors(MyAllowSpecificOrigins);
 
 app.UseAuthorization();
-
 
 app.UseSession();
 

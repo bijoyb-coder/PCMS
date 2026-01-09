@@ -19,7 +19,7 @@ public class ConnectionResolver : IConnectionResolver
         {
             "2" or "5" or "1" or "401" => _configuration.GetConnectionString("DefaultConnectionTech"),
             "3" => _configuration.GetConnectionString("DefaultConnectionPharma"),
-            "9" => _configuration.GetConnectionString("DefaultConnectionUniversity"),
+            "9" => _configuration.GetConnectionString("DefaultConnectionUniversity"),//DefaultConnectionTechLocal
             "10" => _configuration.GetConnectionString("DefaultConnectionMedical"),
             _ => _configuration.GetConnectionString("DefaultConnectionTechLocal")
         };
