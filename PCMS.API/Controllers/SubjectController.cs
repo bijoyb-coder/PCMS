@@ -14,12 +14,13 @@ namespace PCMS.API.Controllers
     public class SubjectController : Controller
     {
         private readonly ISubjectRepository _repository;
-        private string _groupName;
+        private readonly string _groupName;
         private readonly IConfiguration _configuration;
         private readonly FileUploadSettings _fileSettings;
         public SubjectController(ISubjectRepository repository, IOptions<AppSettings> config, IOptions<FileUploadSettings> fileSettings, IConfiguration configuration)
         {
             _repository = repository;
+            _groupName = config.Value.CollegeGroupName;
             _fileSettings = fileSettings.Value;
             _configuration = configuration;
         }
@@ -36,28 +37,7 @@ namespace PCMS.API.Controllers
 
             return Ok(result);
         }
-        private void SetGroupName(string collegeID)
-        {
 
-
-            if (collegeID == "1" || collegeID == "2" || collegeID == "5" || collegeID == "401")
-            {
-                _groupName = "TECH";
-            }
-            if (collegeID == "9")
-            {
-                _groupName = "UNIVERSITY";
-            }
-            if (collegeID == "10")
-            {
-                _groupName = "MEDICAL";
-            }
-            if (collegeID == "3")
-            {
-                _groupName = "PHARMA";
-            }
-
-        }
 
         [HttpGet("GetIndividualSubjects")]
         public ActionResult<IEnumerable<SubjectMaster>> GetIndividualSubjects()
@@ -74,7 +54,7 @@ namespace PCMS.API.Controllers
         public IActionResult GetCourses()
         {
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            var result = _repository.GetAllCourses(collegeID);
+            var result = _repository.GetAllCourses("1");
             if (result == null || result.Count == 0)
             {
                 return NotFound("No course found.");
@@ -86,7 +66,7 @@ namespace PCMS.API.Controllers
         public IActionResult GetAllStreams(string courseid)
         {
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            var result = _repository.GetAllStreams(collegeID, courseid);
+            var result = _repository.GetAllStreams(collegeID,courseid);
             if (result == null || result.Count == 0)
             {
                 return NotFound("No Stream found.");
@@ -151,8 +131,8 @@ namespace PCMS.API.Controllers
         [HttpPost("SaveSubject")]
         public async Task<IActionResult> SaveSubject([FromForm] RequestSubject dto)
         {
-            var collegeID = HttpContext.Request.Headers["CollegeID"].ToString();
-            var UserName = HttpContext.Request.Headers["UserID"].ToString(); // Optional
+            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+            var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
 
 
             try
@@ -188,10 +168,9 @@ namespace PCMS.API.Controllers
                 }
 
                 // Save subject data
-                int userid = _repository.GetUserIDFromUserName(UserName, collegeID);
 
                 dto.CollegeID = Convert.ToInt16(collegeID.ToString());
-                dto.CreatedBy = userid;
+                dto.CreatedBy = Convert.ToInt16(userID.ToString()); ; // Or get from authentication
 
                 bool result = await _repository.SaveSubjectAsync(dto, collegeID);
 
@@ -264,7 +243,6 @@ namespace PCMS.API.Controllers
         public IActionResult GetColleges()
         {
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            SetGroupName(collegeID);
             var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
             var result = _repository.GetCollegesByGroup(_groupName, collegeID);
 
@@ -341,13 +319,9 @@ namespace PCMS.API.Controllers
 
 
                 var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-                var UserName = HttpContext.Request.Headers["UserID"].ToString(); // Optional
+                var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
 
-
-                int userid = _repository.GetUserIDFromUserName(UserName, collegeID);
-
-
-                dto.updatedBy = userid;
+                dto.updatedBy = Convert.ToInt16(userID.ToString()); ; // Or get from authentication
                 bool result = await _repository.UpdateCommonSubjectAsync(dto, collegeID);
 
                 return result
@@ -360,7 +334,7 @@ namespace PCMS.API.Controllers
             }
         }
 
-
+       
 
         [HttpGet("SetColleges")]
         public IActionResult SetColleges(int courseid, int streamid, int batchyear, int sem_id)
@@ -436,29 +410,41 @@ namespace PCMS.API.Controllers
             public List<int> SubjectIds { get; set; }
         }
 
-        //[HttpGet("IsQuestionGenerated")]
-        //public async Task<IActionResult> IsQuestionGenerated(long subjectId)
-        //{
-
-        //    var collegeID = HttpContext.Request.Headers["CollegeID"].ToString();
-        //    var result = await _repository.IsQuestionGeneratedAsync(subjectId, collegeID);
-        //    return Ok(result); // returns true or false
-        //}
-
         [HttpGet("IsQuestionGenerated")]
-        public IActionResult IsQuestionGenerated([FromQuery] int subjectId, [FromHeader] string CollegeID)
+        public async Task<IActionResult> IsQuestionGenerated(long subjectId)
         {
-            try
-            {
-                bool isGenerated = _repository.IsQuestionGenerated(subjectId, CollegeID);
-                return Ok(isGenerated);
-            }
-            catch (Exception ex)
-            {
-
-                return StatusCode(500, "Error checking question status");
-            }
+            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+            var result = await _repository.IsQuestionGeneratedAsync(subjectId, collegeID);
+            return Ok(result); // returns true or false
         }
+
+        //[HttpPost("FilterSubjects")]
+        //public IActionResult FilterSubjects([FromBody] SubjectFilterRequest request)
+        //{
+        //    var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+        //    try
+        //    {
+        //        var result = _repository.FilterSubjects(
+        //            request.CourseId,
+        //            request.StreamId,
+        //            request.SemesterId,
+        //            request.BatchYear,
+        //            request.SetOfSubject,
+        //            request.CollegeIds,
+        //            request.ContainWords,
+        //            collegeID
+
+        //        );
+
+        //        //return Ok(result);
+        //        return Ok(new { data = result });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Log exception if needed
+        //        return StatusCode(500, new { message = "Error occurred while processing the request.", error = ex.Message });
+        //    }
+        //}
 
         [HttpGet("GetAllBatchYear")]
         public IActionResult GetBatchYear()
@@ -472,135 +458,20 @@ namespace PCMS.API.Controllers
             return Ok(result);
         }
 
-
-
         //[HttpGet("DownloadSubjectData")]
-        //public IActionResult DownloadSubjectData([FromQuery] string? courseId, [FromQuery] string? collegeids, [FromQuery] int? semesterId, [FromQuery] int? year, [FromQuery] string? streamIds, [FromQuery] string collegeID)
+        //public IActionResult DownloadSubjectData([FromQuery] int? courseId, [FromQuery] int? semesterId, [FromQuery] int? year, [FromQuery] int? set, [FromQuery] int? streamId)
         //{
-        //    if (string.IsNullOrWhiteSpace(collegeID))
-        //        return BadRequest("College ID is required.");
-
-        //    var dt = _repository.GetSubjectExcelData(collegeID, courseId, collegeids, semesterId, year, streamIds);
-        //    if (dt == null || dt.Rows.Count == 0)
-        //        return NotFound("No data available to export.");
-
-        //    if (dt.Columns.Contains("Course_ID")) dt.Columns.Remove("Course_ID");
-        //    if (dt.Columns.Contains("Stream_ID")) dt.Columns.Remove("Stream_ID");
-        //    if (dt.Columns.Contains("subject_type_ID")) dt.Columns.Remove("subject_type_ID");
-
-        //    // Handle QP Template column specifically
-        //    // Debug: Check what's actually in the QP Temeplet column before processing
-        //    if (dt.Columns.Contains("QP Temeplet"))
-        //    {
-        //        Console.WriteLine("QP Temeplet values before processing:");
-        //        foreach (DataRow row in dt.Rows)
-        //        {
-        //            var qpValue = row["QP Temeplet"];
-        //            Console.WriteLine($"Subject: {row["Subject Code"]}, QP Temeplet: '{qpValue}', Type: {qpValue?.GetType()}, IsDBNull: {qpValue == DBNull.Value}");
-        //        }
-
-        //        // Now process the column
-        //        foreach (DataRow row in dt.Rows)
-        //        {
-        //            var qpValue = row["QP Temeplet"];
-        //            if (qpValue == DBNull.Value || qpValue == null)
-        //            {
-        //                row["QP Temeplet"] = "NA";
-        //            }
-        //        }
-
-        //        // Debug after processing
-        //        Console.WriteLine("QP Temeplet values after processing:");
-        //        foreach (DataRow row in dt.Rows)
-        //        {
-        //            Console.WriteLine($"Subject: {row["Subject Code"]}, QP Temeplet: '{row["QP Temeplet"]}'");
-        //        }
-        //    }
-        //    string[] otherSpecialCols = { "NoOfModule", "NoOfCO" };
-        //    foreach (var col in otherSpecialCols)
-        //    {
-        //        if (dt.Columns.Contains(col))
-        //        {
-        //            // Create a new string column
-        //            string tempColName = col + "_Temp";
-        //            dt.Columns.Add(tempColName, typeof(string));
-
-        //            // Copy data with "NA" for null/empty values
-        //            foreach (DataRow row in dt.Rows)
-        //            {
-        //                var val = row[col];
-        //                row[tempColName] = (val == DBNull.Value || string.IsNullOrWhiteSpace(val?.ToString()))
-        //                                  ? "NA"
-        //                                  : val.ToString();
-        //            }
-
-        //            // Remove the original column and rename the temp column
-        //            dt.Columns.Remove(col);
-        //            dt.Columns[tempColName].ColumnName = col;
-        //        }
-        //    }
-
-
-
-        //    //var grouped = dt.AsEnumerable()
-        //    //                .GroupBy(r => r.Field<string>("Stream")!)
-        //    //                .ToDictionary(g => g.Key, g => g.CopyToDataTable());
-
-        //    var grouped = (collegeID == "9" ? dt.AsEnumerable().GroupBy(r => r.Field<string>("Degree")!) : dt.AsEnumerable().GroupBy(r => r.Field<string>("Stream")!))
-        //                    .ToDictionary(g => g.Key, g => g.CopyToDataTable());
-
+        //    var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
+        //    var dt = _repository.GetSubjectExcelData(collegeID,courseId, semesterId, year, set, streamId); // Call your SP
+        //    var streamGroupedData = dt.AsEnumerable()
+        //                              .GroupBy(row => row.Field<string>("Stream")!)
+        //                              .ToDictionary(g => g.Key, g => g.CopyToDataTable());
 
         //    using var workbook = new XLWorkbook();
 
-        //    foreach (var kv in grouped)
+        //    foreach (var kv in streamGroupedData)
         //    {
-        //        var dtSheet = kv.Value;
-
-        //        // Add SlNo column
-        //        dtSheet.Columns.Add("SlNo", typeof(int)).SetOrdinal(0);
-        //        for (int i = 0; i < dtSheet.Rows.Count; i++)
-        //            dtSheet.Rows[i]["SlNo"] = i + 1;
-
-        //        var ws = workbook.Worksheets.Add(dtSheet, kv.Key);
-
-        //        var usedRange = ws.RangeUsed();
-
-        //        if (usedRange != null)
-        //        {
-        //            var headers = usedRange.FirstRow().Cells().Select(c => c.GetString()).ToList();
-
-        //            foreach (var column in usedRange.Columns())
-        //            {
-        //                var header = column.FirstCell().GetString().Trim();
-
-        //                // Apply text/number formatting for special columns
-        //                if (otherSpecialCols.Contains(header, StringComparer.OrdinalIgnoreCase))
-        //                {
-        //                    foreach (var cell in column.CellsUsed().Skip(1)) // skip header
-        //                    {
-        //                        var val = cell.Value.ToString();
-
-        //                        if (int.TryParse(val, out int num))
-        //                        {
-        //                            cell.Value = num;
-        //                            cell.Style.NumberFormat.Format = "0"; // Number format
-        //                        }
-        //                        else
-        //                        {
-        //                            cell.Value = "NA";
-        //                            cell.Style.NumberFormat.Format = "@"; // Text format
-        //                        }
-        //                    }
-        //                }
-
-        //                // Center alignment (except Subject Name)
-        //                if (!header.Equals("Subject Name", StringComparison.OrdinalIgnoreCase))
-        //                    column.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-        //            }
-
-        //            // Auto-fit all columns
-        //            ws.Columns().AdjustToContents();
-        //        }
+        //        var sheet = workbook.Worksheets.Add(kv.Value, kv.Key);
         //    }
 
         //    using var ms = new MemoryStream();
@@ -609,83 +480,77 @@ namespace PCMS.API.Controllers
 
         //    var fileName = $"SubjectData_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
+        //    Response.Headers.Append("Content-Disposition", $"attachment; filename=\"{fileName}\"");
+
         //    return File(ms.ToArray(),
-        //                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        //                fileName);
+        //      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        //      fileName);
+
+
         //}
 
         [HttpGet("DownloadSubjectData")]
-        public IActionResult DownloadSubjectData(
-       [FromQuery] string? courseId,
-       [FromQuery] string? collegeids,
-       [FromQuery] int? semesterId,
-       [FromQuery] int? year,
-       [FromQuery] string? streamIds,
-       [FromQuery] string collegeID)
+        public IActionResult DownloadSubjectData([FromQuery] int? courseId,[FromQuery] int? semesterId, [FromQuery] int? year, [FromQuery] int? set, [FromQuery] int? streamId, [FromQuery] string? collegeID)
         {
             if (string.IsNullOrWhiteSpace(collegeID))
                 return BadRequest("College ID is required.");
 
-            var dt = _repository.GetSubjectExcelData(collegeID, courseId, collegeids, semesterId, year, streamIds);
+            var dt = _repository.GetSubjectExcelData(collegeID, courseId, semesterId, year, set, streamId);
             if (dt == null || dt.Rows.Count == 0)
                 return NotFound("No data available to export.");
 
-            // Remove unwanted technical columns
             if (dt.Columns.Contains("Course_ID")) dt.Columns.Remove("Course_ID");
             if (dt.Columns.Contains("Stream_ID")) dt.Columns.Remove("Stream_ID");
-            if (dt.Columns.Contains("subject_type_ID")) dt.Columns.Remove("subject_type_ID");
 
-            // Handle QP Template
-            if (dt.Columns.Contains("QP Temeplet"))
-            {
-                foreach (DataRow row in dt.Rows)
-                {
-                    if (row["QP Temeplet"] == DBNull.Value || row["QP Temeplet"] == null)
-                        row["QP Temeplet"] = "NA";
-                }
-            }
+            // Columns needing special handling
+            string[] specialCols = { "NoOfModule", "NoOfCO", "QP Temeplet", "NOCHMOSCHI", "NOCARS" };
 
-            // Special numeric/text switchable columns
-            string[] otherSpecialCols = { "NoOfModule", "NoOfCO" };
-
-            foreach (var col in otherSpecialCols)
+            // Convert and clean columns
+            foreach (var col in specialCols)
             {
                 if (dt.Columns.Contains(col))
                 {
-                    string tempColName = col + "_Temp";
-                    dt.Columns.Add(tempColName, typeof(string));
-
-                    foreach (DataRow row in dt.Rows)
+                    var originalCol = dt.Columns[col];
+                    if (originalCol.DataType != typeof(string))
                     {
-                        var val = row[col];
-                        row[tempColName] = (val == DBNull.Value || string.IsNullOrWhiteSpace(val?.ToString()))
-                            ? "NA"
-                            : val.ToString();
-                    }
+                        var tempCol = col + "_text";
+                        dt.Columns.Add(tempCol, typeof(string));
 
-                    dt.Columns.Remove(col);
-                    dt.Columns[tempColName].ColumnName = col;
+                        foreach (DataRow row in dt.Rows)
+                        {
+                            var val = row[col];
+                            row[tempCol] = (val == DBNull.Value || string.IsNullOrWhiteSpace(val?.ToString()))
+                                            ? "NA"
+                                            : val.ToString();
+                        }
+
+                        dt.Columns.Remove(col);
+                        dt.Columns[tempCol].ColumnName = col;
+                    }
                 }
             }
 
-            // Identify dynamic college columns (AEC, GNIT, NIT, JIS, etc.)
-            var dynamicCollegeColumns = dt.Columns.Cast<DataColumn>()
-                .Where(c =>
-                    c.ColumnName.Length <= 12 &&
-                    c.ColumnName.All(char.IsLetter) &&
-                    !new[] { "Degree", "Stream", "Semester", "Regulation", "Subject", "Subject Name", "SlNo" }
-                        .Contains(c.ColumnName, StringComparer.OrdinalIgnoreCase)
-                )
-                .Select(c => c.ColumnName)
-                .ToList();
+            // Fill any remaining blanks with "NA"
+            foreach (DataRow row in dt.Rows)
+            {
+                foreach (string col in specialCols)
+                {
+                    if (dt.Columns.Contains(col) && string.IsNullOrWhiteSpace(row[col]?.ToString()))
+                        row[col] = "NA";
+                }
+            }
 
-            
+            // Reorder NoOfModule and NoOfCO after "Subject Type"
+            if (dt.Columns.Contains("Subject Type"))
+            {
+                int targetIndex = dt.Columns["Subject Type"].Ordinal + 1;
+                if (dt.Columns.Contains("NoOfModule")) dt.Columns["NoOfModule"].SetOrdinal(targetIndex++);
+                if (dt.Columns.Contains("NoOfCO")) dt.Columns["NoOfCO"].SetOrdinal(targetIndex++);
+            }
 
-            // Grouping Logic (Degree if central = 9, else Stream)
-            var grouped = (collegeID == "9"
-                ? dt.AsEnumerable().GroupBy(r => r.Field<string>("Degree")!)
-                : dt.AsEnumerable().GroupBy(r => r.Field<string>("Stream")!))
-                .ToDictionary(g => g.Key, g => g.CopyToDataTable());
+            var grouped = dt.AsEnumerable()
+                            .GroupBy(r => r.Field<string>("Stream")!)
+                            .ToDictionary(g => g.Key, g => g.CopyToDataTable());
 
             using var workbook = new XLWorkbook();
 
@@ -693,12 +558,13 @@ namespace PCMS.API.Controllers
             {
                 var dtSheet = kv.Value;
 
-                // Add SlNo at first position
+                // Add SlNo column
                 dtSheet.Columns.Add("SlNo", typeof(int)).SetOrdinal(0);
                 for (int i = 0; i < dtSheet.Rows.Count; i++)
                     dtSheet.Rows[i]["SlNo"] = i + 1;
 
                 var ws = workbook.Worksheets.Add(dtSheet, kv.Key);
+
                 var usedRange = ws.RangeUsed();
 
                 if (usedRange != null)
@@ -709,43 +575,23 @@ namespace PCMS.API.Controllers
                     {
                         var header = column.FirstCell().GetString().Trim();
 
-                        // Format dynamic college columns
-                        if (dynamicCollegeColumns.Contains(header))
+                        // Apply text/number formatting for special columns
+                        if (specialCols.Contains(header, StringComparer.OrdinalIgnoreCase))
                         {
-                            foreach (var cell in column.CellsUsed().Skip(1))
-                            {
-                                cell.Style.NumberFormat.Format = "@"; // text
-                                cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
-                            }
-                        }
-
-                        // Format NoOfModule, NoOfCO
-                        if (otherSpecialCols.Contains(header, StringComparer.OrdinalIgnoreCase))
-                        {
-                            foreach (var cell in column.CellsUsed().Skip(1))
+                            foreach (var cell in column.CellsUsed().Skip(1)) // skip header
                             {
                                 var val = cell.Value.ToString();
 
                                 if (int.TryParse(val, out int num))
                                 {
                                     cell.Value = num;
-                                    cell.Style.NumberFormat.Format = "0";
+                                    cell.Style.NumberFormat.Format = "0"; // Number format
                                 }
                                 else
                                 {
                                     cell.Value = "NA";
-                                    cell.Style.NumberFormat.Format = "@";
+                                    cell.Style.NumberFormat.Format = "@"; // Text format
                                 }
-                            }
-                        }
-                        // ======================================================
-                        // MOVE ALL COLLEGE COLUMNS TO THE END
-                        // ======================================================
-                        foreach (var colName in dynamicCollegeColumns)
-                        {
-                            if (dt.Columns.Contains(colName))
-                            {
-                                dt.Columns[colName].SetOrdinal(dt.Columns.Count - 1);
                             }
                         }
 
@@ -754,6 +600,7 @@ namespace PCMS.API.Controllers
                             column.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     }
 
+                    // Auto-fit all columns
                     ws.Columns().AdjustToContents();
                 }
             }
@@ -765,10 +612,10 @@ namespace PCMS.API.Controllers
             var fileName = $"SubjectData_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx";
 
             return File(ms.ToArray(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                fileName);
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        fileName);
         }
-  
+
 
 
         [HttpPost("GetAllSubjects")]
@@ -783,15 +630,13 @@ namespace PCMS.API.Controllers
         }
 
         [HttpGet("GetSubjectsByCourseSemester")]
-        public ActionResult<IEnumerable<SubjectMaster>> GetSubjectsByCourseSemester(string? courseIds, int? semesterId, string? streamids = null)
+        public ActionResult<IEnumerable<SubjectMaster>> GetSubjectsByCourseSemester(int? courseId,int? semesterId)
         {
-
+          
             var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
             var userID = HttpContext.Request.Headers["userID"].ToString(); // Optional
 
-
-
-            var result = _repository.GetSubjectsByCourseSemester(collegeID, courseIds, semesterId, streamids);
+            var result = _repository.GetSubjectsByCourseSemester(collegeID, courseId, semesterId); 
 
             return Ok(result);
         }
@@ -808,39 +653,6 @@ namespace PCMS.API.Controllers
             return Ok(new { isDuplicate });
         }
 
-        [HttpGet("GetTemplateValue")]
-        public IActionResult GetTemplateValue(string templateID)
-        {
-
-            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-
-            var result = _repository.GetTemplateVlues(collegeID, templateID);
-
-            return Ok(result);
-        }
-
-        [HttpGet("GetTemplateDetailsByID")]
-        public IActionResult GetTemplateDetailsByID(string templateId)
-        {
-            var collegeID = HttpContext.Request.Headers["collegeID"].ToString();
-            var result = _repository.GetTemplateByID(collegeID, templateId);
-
-            if (result == null || result.TemplateMaster == null)
-            {
-                return NotFound("No template found.");
-            }
-            return Ok(result);
-        }
-
-        //[HttpPost("SaveTemplatePartAllowedTypes")]
-        //public IActionResult SaveTemplatePartAllowedTypes([FromBody] List<TemplatePartAllowedSaveModel> model)
-        //{
-        //    var collegeID = Request.Headers["collegeID"].ToString();
-        //    //var result = 
-        //      _repository.SaveTemplatePartAllowedTypes(collegeID, model);
-
-        //    return Ok(new { message = "Saved successfully" });
-        //}
 
 
     }

@@ -23,7 +23,7 @@ namespace PCMS.Core.Models
 
     public class SubjectMaster
     {
-        public string CourseID { get; set; }
+        public int CourseID { get; set; }
         public string CourseName { get; set; }
         public string StreamIDs { get; set; }
         public string StreamName { get; set; }

@@ -155,7 +155,7 @@ namespace PCMS.Infrastructure.Repositories
             return data;
         }
 
-        public List<StreamMaster> GetAllStreams(string collegeId, string courseid)
+        public List<StreamMaster> GetAllStreams(string collegeId,string courseid)
         {
 
             var data = new List<StreamMaster>();
@@ -320,30 +320,8 @@ namespace PCMS.Infrastructure.Repositories
             return data;
 
         }
-
-        public int GetUserIDFromUserName(string username, string collegeId)
-        {
-            int userId = 0;
-            var connectionString = _connectionResolver.GetConnectionString(collegeId);
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            using (SqlCommand cmd = new SqlCommand("proc_GetuserIDBy_UserName", conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@p_userName", username);
-                conn.Open();
-                var result = cmd.ExecuteScalar();
-                if (result != null && result != DBNull.Value)
-                {
-                    userId = Convert.ToInt32(result);
-                }
-            }
-            return userId;
-        }
         public async Task<bool> SaveSubjectAsync(RequestSubject dto, string collegeId)
         {
-
-            dto.NoOfModules = dto.NoOfModules ?? 0;
-            dto.NoOfCO = dto.NoOfCO ?? 0;
             var connectionString = _connectionResolver.GetConnectionString(collegeId);
 
             using (SqlConnection conn = new SqlConnection(connectionString))
@@ -360,9 +338,9 @@ namespace PCMS.Infrastructure.Repositories
                 cmd.Parameters.AddWithValue("@p_subject_code", dto.Subject_Code);
                 cmd.Parameters.AddWithValue("@p_subject_name", dto.Subject_Name);
                 cmd.Parameters.AddWithValue("@p_subject_type_id", dto.Subject_Type_ID);
-                cmd.Parameters.AddWithValue("@p_core_elective_type", dto.IsElective);
+                cmd.Parameters.AddWithValue("@p_core_elective_type", dto.coreElective);
                 cmd.Parameters.AddWithValue("@p_is_gradial", dto.IsGradial);
-                cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID > 0 ? dto.TemplateID.Value : (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
                 cmd.Parameters.AddWithValue("@p_credit_point", dto.Credit_Point);
                 cmd.Parameters.AddWithValue("@p_noOfModules", dto.NoOfModules);
                 cmd.Parameters.AddWithValue("@p_ModuleDesc", dto.MODesc ?? "");
@@ -459,6 +437,68 @@ namespace PCMS.Infrastructure.Repositories
             return colleges;
         }
 
+        //public List<SubjectMaster> GetCommonSubjectsByID(int subjectId, string collegeId)
+        //{
+        //    List<SubjectMaster> subjectList = new List<SubjectMaster>();
+
+        //    var connectionString = _connectionResolver.GetConnectionString(collegeId);
+
+        //    using (SqlConnection conn = new SqlConnection(connectionString))
+        //    using (SqlCommand cmd = new SqlCommand("Proc_Get_Common_Paper_code_By_ID", conn))
+        //    {
+        //        cmd.CommandType = CommandType.StoredProcedure;
+        //        cmd.Parameters.AddWithValue("@p_subject_id", subjectId);
+
+        //        conn.Open();
+        //        SqlDataReader reader = cmd.ExecuteReader();
+
+
+        //        while (reader.Read())
+        //        {
+
+
+        //            SubjectMaster subject = new SubjectMaster
+        //            {
+        //                CourseID = reader["Course_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Course_ID"].ToString()),
+        //                StreamID = reader["Stream_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Stream_ID"].ToString()),
+        //                SemesterID = reader["Semester_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Semester_ID"].ToString()),
+        //                Subject_ID = Convert.ToInt32(reader["Subject_ID"].ToString()),
+        //                Regulation_Subject_Code = reader["Regulation_Subject_Code"].ToString(),
+        //                Subject_Code = reader["Subject_Code"].ToString(),
+        //                Subject_Name = reader["Subject_Name"].ToString(),
+        //                Regulation_Year = reader["Regulation_Year"].ToString().IsNullOrEmpty() ? "" : reader["Regulation_Year"].ToString(),
+        //                IsElective = reader["IsElective"].ToString().IsNullOrEmpty() ? "" : reader["IsElective"].ToString(),
+        //                Core_Elective_ID = reader["Core_Elective_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Core_Elective_ID"].ToString()),
+        //                Subject_Type_ID = reader["Subject_Type_ID"].ToString().IsNullOrEmpty() ? "" : reader["Subject_Type_ID"].ToString(),
+        //                IsGradial = reader["IsGradial"].ToString().IsNullOrEmpty() ? "" : reader["IsGradial"].ToString(),
+        //                Full_Marks = reader["Full_Marks"].ToString().IsNullOrEmpty() ? "" : reader["Full_Marks"].ToString(),
+        //                Pass_Marks = reader["Pass_Marks"].ToString().IsNullOrEmpty() ? "" : reader["Pass_Marks"].ToString(),
+        //                End_Sem_max = reader["End_Sem_max"].ToString().IsNullOrEmpty() ? "" : reader["End_Sem_max"].ToString(),
+        //                End_sem_min = reader["End_sem_min"].ToString().IsNullOrEmpty() ? "" : reader["End_sem_min"].ToString(),
+        //                Mid_sem_max = reader["Mid_sem_max"].ToString().IsNullOrEmpty() ? "" : reader["Mid_sem_max"].ToString(),
+        //                Mid_sem_min = reader["Mid_sem_min"].ToString().IsNullOrEmpty() ? "" : reader["Mid_sem_min"].ToString(),
+        //                Theory_Internal_max = reader["Theory_Internal_max"].ToString().IsNullOrEmpty() ? "" : reader["Theory_Internal_max"].ToString(),
+        //                Pract_External_max = reader["Pract_External_max"].ToString().IsNullOrEmpty() ? "" : reader["Pract_External_max"].ToString(),
+        //                Pract_External_min = reader["Pract_External_min"].ToString().IsNullOrEmpty() ? "" : reader["Pract_External_min"].ToString(),
+        //                Pract_Internal_max = reader["Pract_Internal_max"].ToString().IsNullOrEmpty() ? "" : reader["Pract_Internal_max"].ToString(),
+        //                TemplateID = reader["TemplateID"].ToString().IsNullOrEmpty() ? "" : reader["TemplateID"].ToString(),
+        //                Credit_Point = reader["Credit_Point"].ToString().IsNullOrEmpty() ? "" : reader["Credit_Point"].ToString(),
+        //                CGPA_Applicable = reader["CGPA_Applicable"].ToString().IsNullOrEmpty() ? "" : reader["CGPA_Applicable"].ToString(),
+        //                NoOfCO = reader["NoOfCOs"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["NoOfCOs"].ToString()),
+        //                NoOfModules = reader["NoOfModules"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["NoOfModules"].ToString()),
+        //                IsActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"])
+
+
+        //            };
+
+        //            subjectList.Add(subject);
+        //        }
+
+        //        reader.Close();
+        //    }
+
+        //    return subjectList;
+        //}
 
 
         public List<SubjectMaster> GetCommonSubjectsByID(int subjectId, string collegeId)
@@ -482,7 +522,7 @@ namespace PCMS.Infrastructure.Repositories
                     {
                         subject = new SubjectMaster
                         {
-                            CourseID = reader["Course_ID"] == DBNull.Value ? "" : reader["Course_ID"].ToString(),
+                            CourseID = reader["Course_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Course_ID"]),
                             StreamIDs = reader["Stream_IDs"].ToString(),
                             SemesterID = reader["Semester_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Semester_ID"]),
                             Subject_ID = Convert.ToInt32(reader["Subject_ID"]),
@@ -494,7 +534,7 @@ namespace PCMS.Infrastructure.Repositories
                             Core_Elective_ID = reader["Core_Elective_ID"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Core_Elective_ID"]),
                             Subject_Type_ID = reader["Subject_Type_ID"].ToString(),
                             IsGradial = reader["IsGradial"].ToString(),
-                            min_marks = reader["min_marks"].ToString(),
+                            min_marks= reader["min_marks"].ToString(),
                             Full_Marks = reader["Full_Marks"].ToString(),
                             Pass_Marks = reader["Pass_Marks"].ToString(),
                             End_Sem_max = reader["End_Sem_max"].ToString(),
@@ -511,7 +551,7 @@ namespace PCMS.Infrastructure.Repositories
                             NoOfCO = reader["NoOfCos"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["NoOfCos"]),
                             NoOfModules = reader["NoOfModules"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["NoOfModules"]),
                             IsActive = reader["IsActive"] != DBNull.Value && Convert.ToBoolean(reader["IsActive"]),
-                            CollegeIDs = reader["collegeIDs"].ToString(),
+                            CollegeIDs= reader["collegeIDs"].ToString(),
                         };
                     }
 
@@ -631,14 +671,9 @@ namespace PCMS.Infrastructure.Repositories
                     cmd.Parameters.AddWithValue("@p_subject_type_id", dto.Subject_Type_ID);
                     cmd.Parameters.AddWithValue("@p_core_elective_type", dto.IsElective);
                     cmd.Parameters.AddWithValue("@p_is_gradial", dto.IsGradial);
-
-                    if (dto.TemplateID != null)
-                        cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
-                    else
-                        cmd.Parameters.AddWithValue("@p_template_id", 0);
-
+                    cmd.Parameters.AddWithValue("@p_template_id", dto.TemplateID);
                     cmd.Parameters.AddWithValue("@p_credit_point", dto.Credit_Point);
-
+                           
                     cmd.Parameters.AddWithValue("@p_noOfModules", dto.NoOfModules);
                     cmd.Parameters.AddWithValue("@p_ModuleDesc", dto.MODesc);
                     cmd.Parameters.AddWithValue("@p_noOfCO", dto.NoOfCO);
@@ -665,9 +700,9 @@ namespace PCMS.Infrastructure.Repositories
             }
         }
 
+       
 
-
-        public List<string> SetColleges(int courseid, int streamid, int batchyear, int sem_id, string currentCollege)
+        public List<string> SetColleges(int courseid, int streamid, int batchyear,int sem_id, string currentCollege)
         {
             var result = new List<string>();
             var connectionString = _connectionResolver.GetConnectionString(currentCollege);
@@ -850,13 +885,14 @@ namespace PCMS.Infrastructure.Repositories
             }
         }
 
-        public bool IsQuestionGenerated(long subjectId, string collegeId)
+        public async Task<bool> IsQuestionGeneratedAsync(long subjectId, string collegeId)
         {
             var connectionString = _connectionResolver.GetConnectionString(collegeId);
             using (SqlConnection conn = new SqlConnection(connectionString))
             using (SqlCommand cmd = new SqlCommand("proc_Check_Question_generated", conn))
             {
                 cmd.CommandType = CommandType.StoredProcedure;
+
                 cmd.Parameters.AddWithValue("@p_subject_id", subjectId);
 
                 // Use output param instead of RETURN
@@ -866,37 +902,78 @@ namespace PCMS.Infrastructure.Repositories
                 };
                 cmd.Parameters.Add(outputParam);
 
-                conn.Open();
-                cmd.ExecuteNonQuery();
+                await conn.OpenAsync();
+                await cmd.ExecuteNonQueryAsync();
 
-                return outputParam.Value != DBNull.Value && Convert.ToBoolean(outputParam.Value);
+                return Convert.ToBoolean(outputParam.Value);
             }
         }
-        //public async Task<bool> IsQuestionGeneratedAsync(long subjectId, string collegeId)
+
+        //public List<SubjectMaster> FilterSubjects(int? courseid, int? streamid, int? semesterid, int? batchyear, int? setofSubjects, string? collegeids, string? containwords, string CurrentcollegeId)
         //{
-        //    var connectionString = _connectionResolver.GetConnectionString(collegeId);
+        //    var data = new List<SubjectMaster>();
+
+        //    // Resolve connection string dynamically based on collegeId
+        //    var connectionString = _connectionResolver.GetConnectionString(CurrentcollegeId);
+
         //    using (SqlConnection conn = new SqlConnection(connectionString))
-        //    using (SqlCommand cmd = new SqlCommand("proc_Check_Question_generated", conn))
         //    {
-        //        cmd.CommandType = CommandType.StoredProcedure;
 
-        //        cmd.Parameters.AddWithValue("@p_subject_id", subjectId);
-
-        //        // Use output param instead of RETURN
-        //        SqlParameter outputParam = new SqlParameter("@isDone", SqlDbType.Bit)
+        //        using (SqlCommand cmd = new SqlCommand("Proc_Filter_Papercode_byCouseStream_Sem_College_SetOfSubject", conn))
         //        {
-        //            Direction = ParameterDirection.Output
-        //        };
-        //        cmd.Parameters.Add(outputParam);
+        //            cmd.CommandType = CommandType.StoredProcedure;
+        //            cmd.Parameters.Add("@p_courseid", SqlDbType.Int).Value = (object)courseid ?? DBNull.Value;
+        //            cmd.Parameters.Add("@p_streamid", SqlDbType.Int).Value = (object)streamid ?? DBNull.Value;
+        //            cmd.Parameters.Add("@p_sem_id", SqlDbType.Int).Value = (object)semesterid ?? DBNull.Value;
+        //            cmd.Parameters.Add("@p_year", SqlDbType.Int).Value = (object)batchyear ?? DBNull.Value;
+        //            cmd.Parameters.Add("@p_setOfSubject", SqlDbType.Int).Value = (object)setofSubjects ?? DBNull.Value;
+        //            cmd.Parameters.Add("@p_collegeids", SqlDbType.VarChar, 100).Value = string.IsNullOrEmpty(collegeids) ? (object)DBNull.Value : collegeids;
+        //            cmd.Parameters.Add("@p_containWords", SqlDbType.VarChar, -1).Value = string.IsNullOrEmpty(containwords) ? (object)DBNull.Value : containwords;
+        //            conn.Open();
 
-        //        await conn.OpenAsync();
-        //        await cmd.ExecuteNonQueryAsync();
 
-        //        return Convert.ToBoolean(outputParam.Value);
+        //            using (SqlDataReader reader = cmd.ExecuteReader())
+        //            {
+
+        //                while (reader.Read())
+        //                {
+        //                    data.Add(new SubjectMaster
+        //                    {
+
+        //                        CourseID = reader["Courseid"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Courseid"]),
+        //                        StreamID = reader["Streamid"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Streamid"]),
+        //                        SemesterID = reader["Sem_id"].ToString().IsNullOrEmpty() ? 0 : Convert.ToInt32(reader["Sem_id"]),
+        //                        Subject_ID = Convert.ToInt32(reader["Subject_ID"]),
+        //                        Regulation_Subject_Code = reader["Regulation_Subject_Code"].ToString(),
+        //                        Subject_Code = reader["Subject_Code"].ToString(),
+        //                        Subject_Name = reader["Subject_Name"].ToString(),
+        //                        Regulation_Year = reader["Regulation_Year"]?.ToString(),
+        //                        IsElective = reader["IsElective"]?.ToString(),
+        //                        Subject_Type_ID = reader["Subject_Type_ID"]?.ToString(),
+        //                        IsGradial = reader["IsGradial"]?.ToString(),
+        //                        Full_Marks = reader["Full_Marks"]?.ToString(),
+        //                        Pass_Marks = reader["Pass_Marks"]?.ToString(),
+        //                        End_Sem_max = reader["End_Sem_max"]?.ToString(),
+        //                        End_sem_min = reader["End_sem_min"]?.ToString(),
+        //                        Mid_sem_max = reader["Mid_sem_max"]?.ToString(),
+        //                        Mid_sem_min = reader["Mid_sem_min"]?.ToString(),
+        //                        Theory_Internal_max = reader["Theory_Internal_max"]?.ToString(),
+        //                        Pract_External_max = reader["Pract_External_max"]?.ToString(),
+        //                        Pract_External_min = reader["Pract_External_min"]?.ToString(),
+        //                        Pract_Internal_max = reader["Pract_Internal_max"]?.ToString(),
+        //                        TemplateID = reader["TemplateID"]?.ToString(),
+        //                        Credit_Point = reader["Credit_Point"]?.ToString(),
+        //                        CGPA_Applicable = reader["CGPA_Applicable"]?.ToString(),
+        //                        isMapped = reader["IsMapped"] != DBNull.Value && Convert.ToBoolean(reader["IsMapped"])
+
+        //                    });
+        //                }
+        //            }
+        //        }
         //    }
+
+        //    return data;
         //}
-
-
 
         public List<BatchYear> GetAllBatchYear(string collegeId)
         {
@@ -923,7 +1000,7 @@ namespace PCMS.Infrastructure.Repositories
             return data;
         }
 
-        public DataTable GetSubjectExcelData(string collegeId, string? courseId, string? collegeids, int? semesterId, int? year, string? streamIds)
+        public DataTable GetSubjectExcelData(string collegeId,int? courseId, int? semesterId, int? year, int? set, int? streamId)
         {
             var dt = new DataTable();
             var connectionString = _connectionResolver.GetConnectionString(collegeId);
@@ -932,21 +1009,19 @@ namespace PCMS.Infrastructure.Repositories
             {
                 cmd.CommandType = CommandType.StoredProcedure;
 
-                cmd.Parameters.AddWithValue("@p_CourseID", (object?)courseId ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@p_Year", (object?)year ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@p_College_IDs", (object?)collegeids ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@p_Stream_ids", (object?)streamIds ?? DBNull.Value);
-                cmd.Parameters.AddWithValue("@p_SemesterID", (object?)semesterId ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@CourseID", (object?)courseId ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@SemesterID", (object?)semesterId ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@Year", (object?)year ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@Set", (object?)set ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@StreamID", (object?)streamId ?? DBNull.Value);
 
-
-
-
+               
                 new SqlDataAdapter(cmd).Fill(dt);
             }
             return dt;
         }
 
-        public List<SubjectMaster> GetAllSubjects(string CurrentcollegeId, string collegeids)
+        public List<SubjectMaster> GetAllSubjects(string CurrentcollegeId,string collegeids)
         {
             var data = new List<SubjectMaster>();
 
@@ -960,7 +1035,7 @@ namespace PCMS.Infrastructure.Repositories
             {
 
                 cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@p_collegeids", collegeids);
+                 cmd.Parameters.AddWithValue("@p_collegeids", collegeids);
                 conn.Open();
                 using (SqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -970,8 +1045,7 @@ namespace PCMS.Infrastructure.Repositories
                         {
                             Subject_ID = Convert.ToInt32(reader["Subject_ID"].ToString()),
                             CourseName = reader["Course"].ToString(),
-                            SemesterName = reader["Semester"].ToString(),
-                            StreamName = reader["Stream_Names"].ToString(),
+                            SemesterName= reader["Semester"].ToString(),
                             Regulation_Subject_Code = reader["Regulation_Subject_Code"].ToString(),
                             Subject_Code = reader["Subject_Code"].ToString(),
                             Subject_Name = reader["Subject_Name"].ToString(),
@@ -1003,7 +1077,7 @@ namespace PCMS.Infrastructure.Repositories
             return data;
         }
 
-        public List<SubjectMaster> GetSubjectsByCourseSemester(string collegeId, string? CourseIDs, int? SemesterID, string StreamIds)
+        public List<SubjectMaster> GetSubjectsByCourseSemester(string collegeId,int? CourseID,int? SemesterID)
         {
             var data = new List<SubjectMaster>();
 
@@ -1015,10 +1089,9 @@ namespace PCMS.Infrastructure.Repositories
                 using (SqlCommand cmd = new SqlCommand("Proc_Get_Paper_codesByCourseStream", conn))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.AddWithValue("@p_course_ID", string.IsNullOrEmpty(CourseIDs) ? DBNull.Value : (object)CourseIDs);
+                    cmd.Parameters.AddWithValue("@p_course_ID", (object?)CourseID ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@p_Semester_ID", (object?)SemesterID ?? DBNull.Value);
-                    cmd.Parameters.AddWithValue("@p_StreamIDs", string.IsNullOrEmpty(StreamIds) ? DBNull.Value : (object)StreamIds);
-                    cmd.Parameters.AddWithValue("@p_college_ID", (object?)collegeId ?? DBNull.Value);
+
                     conn.Open();
 
                     using (SqlDataReader reader = cmd.ExecuteReader())
@@ -1030,7 +1103,6 @@ namespace PCMS.Infrastructure.Repositories
                                 Subject_ID = Convert.ToInt32(reader["Subject_ID"]),
                                 CourseName = reader["Course"].ToString(),
                                 SemesterName = reader["Semester"].ToString(),
-                                StreamName = reader["Stream_Names"].ToString(),
                                 Regulation_Subject_Code = reader["Regulation_Subject_Code"].ToString(),
                                 Subject_Code = reader["Subject_Code"].ToString(),
                                 Subject_Name = reader["Subject_Name"].ToString(),
@@ -1055,7 +1127,7 @@ namespace PCMS.Infrastructure.Repositories
                                 CollegeIDs = reader["collegeIDs"].ToString(),
                                 college_shortNames = reader["College_ShortNames"].ToString().Trim(),
                                 MODesc = reader["ModuleDesc"].ToString(),
-                                Status = reader["Status"].ToString(),
+                                Status= reader["Status"].ToString(),
 
                             });
                         }
@@ -1087,226 +1159,6 @@ namespace PCMS.Infrastructure.Repositories
             return exists;
 
         }
-
-        public List<TemplateMaster> GetTemplateVlues(string collegeId, string Templateid)
-        {
-            try
-            {
-                var data = new List<TemplateMaster>();
-
-                // Resolve connection string dynamically based on collegeId
-                var connectionString = _connectionResolver.GetConnectionString(collegeId);
-
-                using (SqlConnection conn = new SqlConnection(connectionString))
-                {
-                    using (SqlCommand cmd = new SqlCommand("proc_GetTemplateValues_By_TemplateID", conn))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@p_Template_id", Templateid);
-
-                        conn.Open();
-
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                data.Add(new TemplateMaster
-                                {
-
-                                    MaxMarks = string.IsNullOrWhiteSpace(reader["MaxMarks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["MaxMarks"]),
-
-                                    MinMarks = string.IsNullOrWhiteSpace(reader["MinMarks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["MinMarks"]),
-                                    PassMarks = string.IsNullOrWhiteSpace(reader["PassMarks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["PassMarks"]),
-
-                                    Theory_END_SEM_Max_Marks = string.IsNullOrWhiteSpace(reader["Theory_END_SEM_Max_Marks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["Theory_END_SEM_Max_Marks"]),
-
-                                    Theory_END_SEM_Min_Marks = string.IsNullOrWhiteSpace(reader["Theory_END_SEM_Min_Marks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["Theory_END_SEM_Min_Marks"]),
-
-                                    Theory_Internal_Max_Marks = string.IsNullOrWhiteSpace(reader["Theory_Internal_Max_Marks"]?.ToString()) ? 0 : Convert.ToDecimal(reader["Theory_Internal_Max_Marks"])
-
-
-                                });
-                            }
-                        }
-                    }
-                }
-
-                return data;
-            }
-            catch (Exception ex)
-            {
-
-                Console.WriteLine($"An error occurred: {ex.Message}");
-                throw;
-            }
-
-        }
-
-        public TemplateCompleteDetails GetTemplateByID(string collegeId, string templateID)
-        {
-            var result = new TemplateCompleteDetails
-            {
-                TemplateMaster = new TemplateMaster(),
-                TemplateParts = new List<TemplatePart>(),
-                //QuestionTypes = new List<QuestionType>(),
-                //TemplatePartQuestionMapping = new List<TemplatePartQuestionTypeAllowed>()
-            };
-
-            var connectionString = _connectionResolver.GetConnectionString(collegeId);
-
-            using (SqlConnection conn = new SqlConnection(connectionString))
-            using (SqlCommand cmd = new SqlCommand("proc_GetTemplate_byID", conn))
-            {
-                cmd.CommandType = CommandType.StoredProcedure;
-                cmd.Parameters.AddWithValue("@p_template_id", templateID);
-                conn.Open();
-
-                using (SqlDataReader reader = cmd.ExecuteReader())
-                {
-                    // 1st result → Template Master
-                    if (reader.Read())
-                    {
-                        result.TemplateMaster = new TemplateMaster
-                        {
-                            TemplateName = GetSafeString(reader, "TemplateName"),
-                            MaxMarks = GetSafeDecimal(reader, "MaxMarks"),
-                            Theory_Internal_Max_Marks = GetSafeDecimal(reader, "Theory_Internal_Max_Marks"),
-                            PassMarks = GetSafeDecimal(reader, "PassMarks"),
-                            Theory_END_SEM_Max_Marks = GetSafeDecimal(reader, "Theory_END_SEM_Max_Marks"),
-                            Theory_END_SEM_Min_Marks = GetSafeDecimal(reader, "Theory_END_SEM_Min_Marks")
-                        };
-                    }
-
-                    // 2nd result → Template Parts
-                    if (reader.NextResult())
-                    {
-                        while (reader.Read())
-                        {
-                            result.TemplateParts.Add(new TemplatePart
-                            {
-                                TemplatePartID = GetSafeInt(reader, "TemplatePartID"),
-                                templatePart = GetSafeString(reader, "TemplatePart"),
-                                TemplateLabel = GetSafeString(reader, "TemplateLabel"),
-                                Questions = GetSafeString(reader, "Questions"),
-                                MaxQuestions = GetSafeString(reader, "MaxQuestions"),
-                                Marks = GetSafeString(reader, "Marks"),
-                                PartNumber = GetSafeInt(reader, "PartNumber"),
-                                QuestionTypeNames = GetSafeString(reader, "QuestionTypeNames"),
-
-                            });
-                        }
-                    }
-
-                    //// 3rd result → Question Type Master
-                    //if (reader.NextResult())
-                    //{
-                    //    while (reader.Read())
-                    //    {
-                    //        result.QuestionTypes.Add(new QuestionType
-                    //        {
-                    //            QuestionTypeId = GetSafeInt(reader, "QuestionTypeId"),
-                    //            QuestionTypeName = GetSafeString(reader, "QuestionTypeName")
-                    //        });
-                    //    }
-                    //}
-
-                    // 4th result → Allowed Question Types per TemplatePartID
-                    //if (reader.NextResult())
-                    //{
-                    //    while (reader.Read())
-                    //    {
-                    //        result.TemplatePartQuestionMapping.Add(new TemplatePartQuestionTypeAllowed
-                    //        {
-                    //            TemplatePartId = GetSafeInt(reader, "TemplatePartId"),
-                    //            QuestionTypeNames = GetSafeString(reader, "QuestionTypeNames")
-                    //        });
-                    //    }
-                    //}
-                }
-            }
-
-            return result;
-        }
-
-
-        // Add this helper method for integers
-        private int GetSafeInt(SqlDataReader reader, string columnName)
-        {
-            try
-            {
-                var value = reader[columnName];
-                if (value == DBNull.Value || string.IsNullOrWhiteSpace(value.ToString()))
-                    return 0;
-                return Convert.ToInt32(value);
-            }
-            catch (IndexOutOfRangeException)
-            {
-                return 0;
-            }
-        }
-
-        // Helper methods
-        private string GetSafeString(SqlDataReader reader, string columnName)
-        {
-            try
-            {
-                for (int i = 0; i < reader.FieldCount; i++)
-                {
-                    if (reader.GetName(i).Equals(columnName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return reader[columnName]?.ToString() ?? "";
-                    }
-                }
-                Console.WriteLine($"Column '{columnName}' not found in result set");
-                return "";
-            }
-            catch (IndexOutOfRangeException)
-            {
-                Console.WriteLine($"Column '{columnName}' does not exist in the result set");
-                return "";
-            }
-        }
-        
-
-        private decimal GetSafeDecimal(SqlDataReader reader, string columnName)
-        {
-            try
-            {
-                for (int i = 0; i < reader.FieldCount; i++)
-                {
-                    if (reader.GetName(i).Equals(columnName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        var value = reader[columnName];
-                        if (value == DBNull.Value || string.IsNullOrWhiteSpace(value.ToString()))
-                            return 0;
-                        return Convert.ToDecimal(value);
-                    }
-                }
-                Console.WriteLine($"Column '{columnName}' not found in result set");
-                return 0;
-            }
-            catch (IndexOutOfRangeException)
-            {
-                Console.WriteLine($"Column '{columnName}' does not exist in the result set");
-                return 0;
-            }
-
-        }
-
-        //public void SaveTemplatePartAllowedTypes(string collegeId, List<TemplatePartAllowedSaveModel> model)
-        //{
-            
-
-        //    using (SqlConnection conn = new SqlConnection(_connectionResolver.GetConnectionString(collegeId)))
-        //    using (SqlCommand cmd = new SqlCommand("Proc_Save_Subject_Batch_Mapping", conn))
-        //    {
-        //        cmd.CommandType = CommandType.StoredProcedure;
-        //        cmd.Parameters.AddWithValue("@SubjectIDs", model);
-        //        conn.Open();
-        //        cmd.ExecuteNonQuery();
-        //    }
-        //}
-
 
     }
 }

@@ -1,120 +1,62 @@
-﻿@using Microsoft.AspNetCore.Http
-@inject IHttpContextAccessor HttpContextAccessor
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- jQuery FIRST (Required by everything else) -->
-    <script src="~/js/jquery-3.6.0.min.js"></script>
-
-    <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="~/css/bootstrap.min.css" />
-
-    <!-- Other CSS -->
-    <link href="/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
-    <link href="/css/responsive.bootstrap4.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="/lib/font-awesome/4.7.0/css/font-awesome.css"
+    <link rel="stylesheet" type="text/css" href="~/css/bootstrap.min.css">
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.css"
           integrity="sha512-5A8nwdMOWrSz20fDsjczgUidUBR8liPYU+WymTZP1lmY9G6Oc7HlZv156XqnsgNUzTyMefFTcsFH/tnJE/+xBg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link href="~/lib/sweetalert/sweetalert2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600&display=swap">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+   <link href="https://cdn.jsdelivr.net/npm/@@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <!-- jQuery (Required by Bootstrap) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
-    <!-- Remove duplicate select2.js from here -->
-    <!-- <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script> -->
-    <!-- Other CSS files -->
-    <link href="~/css/select2.min.css" rel="stylesheet" />
-    <link href="~/css/select2-bootstrap4.min.css" rel="stylesheet" />
-
-    <!-- Other scripts -->
-    <script src="~/js/sweetalert2@11.js"></script>
-    <script src="~/js/pdf.min.js"></script>
-    <script src="~/js/jspdf.umd.min.js"></script>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
 
     <!-- Bootstrap JS -->
-    <script src="~/js/bootstrap.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <link rel="stylesheet" type="text/css" href="~/css/custom.css">
+
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-lg">
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <!-- Left: Logo -->
-               
-                <a class="navbar-brand" href="#">
-                    @{
-                        var collegeId = HttpContextAccessor.HttpContext.Session.GetString("CollegeID");
-                        string logoPath = "~/images/college-logo/jisgroup.png"; // fallback
-
-                        if (collegeId == "1")
-                        {
-                            logoPath = "~/images/college-logo/jisce.png";
-                        }
-                        else if (collegeId == "2")
-                        {
-                            logoPath = "~/images/college-logo/nit.png";
-                        }
-                        else if (collegeId == "3")
-                        {
-                            logoPath = "~/images/college-logo/gnipst.png";
-                        }
-                        else if (collegeId == "5")
-                        {
-                            logoPath = "~/images/college-logo/gnit.png";
-                        }
-                        else if (collegeId == "9")
-                        {
-                            logoPath = "~/images/college-logo/jisuniversity.png";
-                        }
-                        else if (collegeId == "401")
-                        {
-                            logoPath = "~/images/college-logo/asansol.png";
-                        }
-                        else if (collegeId == "100")
-                        {
-                            logoPath = "~/images/college-logo/jisgroup.png";
-                        }
-                    }
-                    <img src="@Url.Content(logoPath)" alt="Logo" id="clg-logo">
-                </a>
-
-
-
-                <!-- Right: Profile -->
-                <div class="ms-auto">
-                    <div class="dropdown">
-                       @*  <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img src="~/images/profile-picture.png" alt="Profile">
-                            <span class="ml-2">John Doe</span>
-                        </a> *@
-                        <span class="ml-2">
-                            @{
-                                var userId = HttpContextAccessor.HttpContext.Session.GetString("UserID");
-                                if (string.IsNullOrEmpty(userId))
-                                {
-                                    userId = "Guest"; // fallback if session not set
-                                }
-                            }
-                            @userId
-                        </span>
-                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
-                            <li><a class="dropdown-item" href="#">Profile</a></li>
-                            <li><a class="dropdown-item" href="#">Settings</a></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#">Logout</a></li>
-                        </ul>
-                    </div>
-                </div>
+                <h2>Subject Details</h2>
+                @* <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">PCMS.Web</a> *@
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+               @*  </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        </li>
+                    </ul>
+                </div> *@
             </div>
         </nav>
-       
     </header>
-
+    <div class="container-fluid">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
-
+    </div>
 
     <footer class="border-top footer text-muted">
         <div class="container">
@@ -122,19 +64,15 @@
         </div>
     </footer>
 
-
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- DataTables -->
     <script src="~/js/jquery.datatables.min.js"></script>
     <script src="~/js/datatables.bootstrap4.min.js"></script>
 
-    <!-- Select2 AFTER jQuery -->
-    <script src="~/js/select2.min.js"></script>
-    <script src="~/js/year-select.js"></script>
-
-    <!-- Bootstrap Icons CSS -->
-    <link rel="stylesheet" href="~/css/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
     <script src="~/js/year-select.js"></script>
 

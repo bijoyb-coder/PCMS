@@ -9,13 +9,13 @@ namespace PCMS.Core.Models
 {
     public class RequestSubjectEdit
     {
-        public string CourseID { get; set; }
+        public int CourseID { get; set; }
          public int SemesterID { get; set; }
         public string Subject_Name { get; set; }
         public int Subject_Type_ID { get; set; }
         public int Core_Elective_ID { get; set; }
-        public int? TemplateID { get; set; }
-        public decimal Credit_Point { get; set; }
+        public int TemplateID { get; set; }
+        public int Credit_Point { get; set; }
 
         public int NoOfModules { get; set; }
         public int NoOfCO { get; set; }

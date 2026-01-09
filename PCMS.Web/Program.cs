@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.OpenApi.Models;
-using Swashbuckle.AspNetCore.SwaggerUI;
+using Swashbuckle.AspNetCore.SwaggerUI; 
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +21,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddDataProtection();            // Required for session encryption
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.IdleTimeout = TimeSpan.FromMinutes(30); 
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -46,9 +46,7 @@ else
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowSpecificOrigin", policy =>
-            policy.WithOrigins("https://jisexam.org",
-                "https://jisexam.org",
-                "https://localhost:7110")
+            policy.WithOrigins("https://jisexam.org")
                   .AllowAnyHeader()
                   .AllowAnyMethod()
                   .AllowCredentials());
@@ -62,12 +60,12 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
-
-    app.UseCors();
+   
+    app.UseCors(); 
 }
 else
 {
-    app.UseCors("AllowSpecificOrigin");
+    app.UseCors("AllowSpecificOrigin"); 
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
@@ -81,12 +79,8 @@ app.UseSession();        // session must be before auth
 app.UseAuthentication(); // only if JWT/auth is enabled
 app.UseAuthorization();
 
-app.MapControllers();
-
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=SubjectMaster}/{action=SubjectDetails}/{id?}");
-
-app.MapDefaultControllerRoute();
 
 app.Run();

@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml.Drawing;
-using DocumentFormat.OpenXml.EMMA;
 using PCMS.Core.Models;
 using System.Collections.Generic;
 using System.Data;
@@ -31,17 +30,13 @@ namespace PCMS.Infrastructure.Repositories
         List<SubjectMaster> GetSubjectByCourseStreamSemCollegeSet(int courseid, int streamid, int sem_id, int Aceyear, int setofSubject, string collegeids, string CurrentcollegeId);
         List<SetOfSubjects> GetSetOfSubjects(string CurrentcollegeId);
         void SaveSubjectBatchMapping(List<long> subjectIds, int courseId, int streamId, int semesterId, string CollegeIDs, int currentCollegeID, int setNo,int BatchYear);
-        bool IsQuestionGenerated(long subjectId, string collegeId);
+       Task<bool> IsQuestionGeneratedAsync(long subjectId, string collegeId);
         //List<SubjectMaster> FilterSubjects(int? courseid, int? streamid, int? semesterid, int? batchyear, int? setofSubjects, string? collegeids, string? containwords, string CurrentcollegeId);
         List<BatchYear> GetAllBatchYear(string collegeId);
-        public DataTable GetSubjectExcelData(string collegeId, string? courseId, string? collegeids, int? semesterId, int? year, string? streamIds);
+        public DataTable GetSubjectExcelData(string collegeId,int? courseId, int? semesterId, int? year, int? set, int? streamId);
         List<SubjectMaster> GetAllSubjects(string CurrentcollegeId, string collegeids);
-        List<SubjectMaster> GetSubjectsByCourseSemester(string collegeId, string? CourseIDs, int? SemesterID,string StramIds);
+        List<SubjectMaster> GetSubjectsByCourseSemester(string collegeId, int? CourseID, int? SemesterID);
         bool CheckDuplicateCode(string collegeid, string subject_code);
-        int GetUserIDFromUserName(string username, string collegeId);
-        List<TemplateMaster> GetTemplateVlues(string collegeId, string Templateid);
-        TemplateCompleteDetails GetTemplateByID(string collegeId,string templateID);
-        //void SaveTemplatePartAllowedTypes(string collegeID, List<TemplatePartAllowedSaveModel> modelmodel);
 
     }
 }
